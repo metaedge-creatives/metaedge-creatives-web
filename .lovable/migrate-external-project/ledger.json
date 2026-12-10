@@ -1,0 +1,12 @@
+[
+ {"capability":"Public site pages, design, images","source":"client/src (React + wouter)","outcome":"migrate","status":"verified","next_action":"none"},
+ {"capability":"Contact form, newsletter signup, job applications + CV upload","source":"Express /api + MySQL + object storage","outcome":"migrate to Lovable Cloud","status":"pending","next_action":"enable Cloud, create tables, wire forms"},
+ {"capability":"Blog, careers, FAQs, team, page SEO, site settings content","source":"MySQL tables","outcome":"migrate to Lovable Cloud","status":"pending","next_action":"create tables; import CSV exports from user"},
+ {"capability":"Admin portal (18 pages)","source":"JWT auth + MySQL","outcome":"migrate with Lovable auth + roles","status":"pending","next_action":"build after Cloud tables"},
+ {"capability":"Client portal + tickets","source":"JWT auth","outcome":"migrate","status":"pending","next_action":"build after admin"},
+ {"capability":"Team portal (tasks, timesheets, leaves, reports, screenshots)","source":"JWT auth + MySQL","outcome":"migrate","status":"pending","next_action":"build after admin"},
+ {"capability":"Live chat","source":"websocket server/chat-ws.ts","outcome":"migrate to Cloud realtime","status":"pending","next_action":"build after Cloud"},
+ {"capability":"Email (Resend/SMTP), Turnstile","source":"RESEND_API_KEY, SMTP_*, TURNSTILE_SECRET_KEY","outcome":"preserve providers","status":"pending","next_action":"request keys via secure form when wiring"},
+ {"capability":"User accounts","source":"admin/client/employee tables","outcome":"migrate; first-login email verification + new password","status":"pending","next_action":"user CSV export needed"},
+ {"capability":"Existing records","source":"MySQL","outcome":"import","status":"pending","next_action":"user to attach per-table CSV exports"}
+]
