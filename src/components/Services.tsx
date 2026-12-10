@@ -20,6 +20,19 @@ import {
   Figma,
 } from "lucide-react";
 
+const deliverySteps: Record<string, string[]> = {
+  "Web Development": ["Plan & scope", "Design & prototype", "Develop & test", "Launch & host"],
+  "Custom CRM": ["Map workflows", "Design the CRM", "Build & integrate", "Migrate & train"],
+  "Mobile App Development": ["Define the app", "Design screens", "Build & test", "Store launch"],
+  "AI Automations": ["Audit processes", "Design workflows", "Build automations", "Monitor & refine"],
+  "SEO and GEO": ["Site audit", "Keyword strategy", "Optimize content", "Track & grow rankings"],
+  "Digital Marketing": ["Research audience", "Plan campaigns", "Launch ads", "Measure & scale"],
+  "Graphic Design": ["Creative brief", "Concepts", "Refine designs", "Final files"],
+  "Video Editing": ["Review footage", "Rough cut", "Edit & color", "Deliver final cut"],
+  "UI/UX Design": ["User research", "Wireframes", "Visual design", "Test & hand off"],
+  "LLC Services": ["Consultation", "Prepare documents", "File & register", "Ongoing compliance"],
+};
+
 const mainServices = [
   {
     id: "01",
@@ -349,7 +362,7 @@ export default function Services() {
                 <div className="rounded-3xl border border-primary/15 bg-gradient-to-br from-primary/[0.07] via-white/70 to-white/40 p-5">
                   <p className="mb-4 text-[10px] font-bold uppercase tracking-widest text-primary">How we deliver</p>
                   <ol className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-                    {["Discover", "Design", "Build", "Launch & grow"].map((step, i) => (
+                    {(deliverySteps[activeService.title] ?? ["Discover", "Design", "Build", "Launch & grow"]).map((step, i) => (
                       <li key={step} className="glossy-surface rounded-2xl px-3 py-3">
                         <span className="text-xs font-bold tabular-nums text-primary">0{i + 1}</span>
                         <p className="mt-1 text-sm font-semibold text-foreground">{step}</p>
