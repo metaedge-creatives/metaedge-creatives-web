@@ -1,8 +1,8 @@
 import { useState, type FormEvent, type ReactNode } from "react";
 import { ShieldCheck, Lock, Mail, ArrowLeft, KeyRound, Eye, EyeOff, ArrowRight, MessageSquare, FolderKanban, LayoutTemplate, Sparkles } from "lucide-react";
-import { Link } from "@/lib/wouter-compat";
-import { supabase } from "@/integrations/supabase/client";
+import { Link, useLocation } from "@/lib/wouter-compat";
 import { useClientAuth } from "@/hooks/use-client-auth";
+import { requestPasswordReset } from "@/lib/password-reset.functions";
 import logo from "@/assets/logo-metaedge.webp";
 
 const input =
@@ -44,6 +44,7 @@ export function AdminScreen({ children }: { children: ReactNode }) {
 
 export default function AdminLogin() {
   const { login, signup } = useClientAuth();
+  const [, navigate] = useLocation();
   const [mode, setMode] = useState<"login" | "forgot" | "activate">("login");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -65,11 +66,12 @@ export default function AdminLogin() {
       if (!r.success) setErr(r.error ?? "Could not activate.");
       else if (r.needsConfirm) setMsg("Check your inbox and confirm your email, then sign in here.");
     } else {
-      const { error } = await supabase.auth.resetPasswordForEmail(email.trim(), {
-        redirectTo: `${window.location.origin}/reset-password?portal=admin`,
-      });
-      if (error) setErr(error.message);
-      else setMsg("If this is an admin email, a reset link is on its way.");
+      try {
+        await requestPasswordReset({ data: { email: email.trim(), portal: "admin" } });
+        navigate(`/reset-password?portal=admin&email=${encodeURIComponent(email.trim())}`);
+      } catch {
+        setErr("A reset code could not be requested right now. Please try again.");
+      }
     }
     setBusy(false);
   }
@@ -150,7 +152,7 @@ export default function AdminLogin() {
                   ? "Welcome back. Enter your credentials to open the workspace."
                   : mode === "activate"
                     ? "First time here? Set a password for your approved admin email."
-                    : "We'll email you a link to set a new password."}
+                    : "We'll email you a six-digit code to set a new password."}
               </p>
             </div>
           </div>
@@ -232,7 +234,7 @@ export default function AdminLogin() {
               className="group inline-flex w-full items-center justify-center gap-2 rounded-2xl bg-primary py-3.5 text-sm font-semibold text-primary-foreground shadow-lg shadow-primary/20 transition hover:bg-primary/90 disabled:opacity-60"
             >
               <span>
-                {busy ? "Please wait..." : mode === "login" ? "Sign in to admin" : mode === "activate" ? "Activate account" : "Send reset link"}
+                {busy ? "Please wait..." : mode === "login" ? "Sign in to admin" : mode === "activate" ? "Activate account" : "Send 6-digit code"}
               </span>
               {!busy && <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />}
             </button>

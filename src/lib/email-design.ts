@@ -1,8 +1,5 @@
 import { z } from "zod";
-const link = z
-  .string()
-  .max(2000)
-  .refine((v) => !v || /^https:\/\/[^\s]+$/i.test(v), "Use a secure https address.");
+const link = z.string().max(2000).refine((v) => !v || /^https:\/\/[^\s]+$/i.test(v), "Use a secure https address.");
 export const emailBlockSchema = z.object({
   id: z.string().min(1).max(100),
   type: z.enum(["heading", "text", "image", "button", "divider"]),
@@ -17,45 +14,49 @@ export const emailDesignSchema = z.object({
 });
 export type EmailDesign = z.infer<typeof emailDesignSchema>;
 export type EmailBlock = z.infer<typeof emailBlockSchema>;
-export const emailKinds = [
-  "contact-received",
-  "application-received",
-  "team-notification",
-  "chat-started",
-] as const;
+export type EmailDesignData = Record<string, unknown>;
+export const emailKinds = ["contact-received", "application-received", "application-update", "password-reset", "team-notification", "chat-started"] as const;
 export type EmailKind = (typeof emailKinds)[number];
-const defaults: Record<
-  EmailKind,
-  { name: string; subject: string; heading: string; text: string }
-> = {
+const defaults: Record<EmailKind, { name: string; subject: string; heading: string; text: string }> = {
   "contact-received": {
     name: "Contact acknowledgement",
     subject: "We received your message | MetaEdge Creatives",
     heading: "Thanks for reaching out, {{name}}.",
-    text: "Your message has reached the MetaEdge Creatives team. We will review your enquiry and get back to you soon.",
+    text: "Your message has reached the MetaEdge Creatives team. We will review your enquiry and get back to you soon.\n\n{{message}}",
   },
   "application-received": {
     name: "Application acknowledgement",
-    subject: "Application received | MetaEdge Creatives",
-    heading: "Your application is with us, {{name}}.",
-    text: "Thank you for applying for {{position}}. Our team will review your application and contact you if your experience matches the role.",
+    subject: "Application received: {{position}} | MetaEdge Creatives",
+    heading: "Your next chapter starts here, {{name}}.",
+    text: "Thank you for applying for {{position}}. Your application and resume are safely with our hiring team. We will review your experience and contact you about the next steps.",
+  },
+  "application-update": {
+    name: "Application status update",
+    subject: "Application update: {{position}} | MetaEdge Creatives",
+    heading: "A new update on your application, {{name}}.",
+    text: "Here is the latest update for {{position}}.\n\nStatus: {{status}}\n\n{{update}}\n\nIf you have any questions, simply reply to this email.",
+  },
+  "password-reset": {
+    name: "Six-digit password reset",
+    subject: "Your six-digit password reset code | MetaEdge Creatives",
+    heading: "Let's get you back in, {{name}}.",
+    text: "Use this six-digit code to reset your password:\n\n{{code}}\n\nThis code expires in 10 minutes. If you didn't request it, you can safely ignore this email.",
   },
   "team-notification": {
-    name: "New enquiry notification",
-    subject: "New website enquiry | MetaEdge Creatives",
-    heading: "A new enquiry has arrived.",
-    text: "From: {{name}}\nEmail: {{email}}\n\n{{message}}",
+    name: "Admin activity notification",
+    subject: "New website activity | MetaEdge Creatives",
+    heading: "New activity on your website.",
+    text: "{{message}}",
   },
   "chat-started": {
     name: "Chat acknowledgement",
-    subject: "Your conversation | MetaEdge Creatives",
-    heading: "Let’s keep the conversation going, {{name}}.",
-    text: "Thank you for contacting MetaEdge Creatives. Our team will respond to your conversation as soon as possible.",
+    subject: "Your MetaEdge chat is ready | MetaEdge Creatives",
+    heading: "Let's create something great, {{name}}.",
+    text: "Thanks for starting a chat with MetaEdge Creatives. Our team has been notified and will reply in the chat shortly. You can return to the website at any time to continue the conversation.",
   },
 };
-export const emailNames = Object.fromEntries(
-  emailKinds.map((k) => [k, defaults[k].name]),
-) as Record<EmailKind, string>;
+export const emailNames = Object.fromEntries(emailKinds.map((k) => [k, defaults[k].name])) as Record<EmailKind, string>;
+export const emailKindLabels = emailNames;
 export function defaultEmailDesign(kind: EmailKind): EmailDesign {
   const d = defaults[kind];
   return {
@@ -65,20 +66,12 @@ export function defaultEmailDesign(kind: EmailKind): EmailDesign {
       { id: `${kind}-heading`, type: "heading", text: d.heading, url: "", align: "left" },
       { id: `${kind}-body`, type: "text", text: d.text, url: "", align: "left" },
       { id: `${kind}-divider`, type: "divider", text: "", url: "", align: "left" },
-      {
-        id: `${kind}-footer`,
-        type: "text",
-        text: "MetaEdge Creatives\nInnovate, Create, Elevate\ninfo@metaedgecreatives.com",
-        url: "",
-        align: "left",
-      },
+      { id: `${kind}-footer`, type: "text", text: "MetaEdge Creatives\nInnovate, Create, Elevate\ninfo@metaedgecreatives.com", url: "", align: "left" },
     ],
   };
 }
 export function fillEmailText(text: string, data: Record<string, unknown>): string {
-  return text.replace(/\{\{(name|email|message|position)\}\}/g, (match, key: string) =>
-    typeof data[key] === "string" ? String(data[key]) : match,
-  );
+  return text.replace(/\{\{(name|email|message|position|code|status|update)\}\}/g, (match, key: string) => typeof data[key] === "string" ? String(data[key]) : match);
 }
 export function readEmailDesigns(value: unknown): Partial<Record<EmailKind, EmailDesign>> {
   if (!value || typeof value !== "object") return {};

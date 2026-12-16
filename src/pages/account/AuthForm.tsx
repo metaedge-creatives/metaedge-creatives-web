@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link, useLocation } from "@/lib/wouter-compat";
 import { supabase } from "@/integrations/supabase/client";
 import { useClientAuth } from "@/hooks/use-client-auth";
+import { requestPasswordReset } from "@/lib/password-reset.functions";
 
 export const field = "w-full rounded-xl border border-border bg-white/70 px-4 py-3 text-sm outline-hidden backdrop-blur focus:ring-2 focus:ring-primary/40";
 
@@ -32,8 +33,12 @@ export default function AuthForm({ mode }: { mode: "login" | "signup" }) {
   async function submit(e: React.FormEvent) {
     e.preventDefault(); setErr(""); setMsg(""); setBusy(true);
     if (forgotMode) {
-      const { error } = await supabase.auth.resetPasswordForEmail(email.trim(), { redirectTo: `${window.location.origin}/reset-password?portal=client` });
-      if (error) setErr(error.message); else setMsg("If that email has an account, a reset link is on its way.");
+      try {
+        await requestPasswordReset({ data: { email: email.trim(), portal: "client" } });
+        navigate(`/reset-password?portal=client&email=${encodeURIComponent(email.trim())}`);
+      } catch {
+        setErr("A reset code could not be requested right now. Please try again.");
+      }
     } else if (mode === "login") {
       const r = await login(email, password);
       if (r.success) navigate("/client/dashboard"); else setErr(r.error ?? "Could not sign in.");
@@ -46,7 +51,7 @@ export default function AuthForm({ mode }: { mode: "login" | "signup" }) {
     setBusy(false);
   }
   return (
-    <AuthShell title={forgotMode ? "Reset your password" : mode === "login" ? "Client portal" : "Create your account"} subtitle={forgotMode ? "Enter your email and we'll send you a reset link." : mode === "login" ? "Sign in to follow your projects with MetaEdge Creatives." : "Join MetaEdge Creatives to follow your projects."}>
+    <AuthShell title={forgotMode ? "Reset your password" : mode === "login" ? "Client portal" : "Create your account"} subtitle={forgotMode ? "Enter your email and we'll send you a six-digit reset code." : mode === "login" ? "Sign in to follow your projects with MetaEdge Creatives." : "Join MetaEdge Creatives to follow your projects."}>
       <form onSubmit={submit} className="space-y-3">
         {mode === "signup" && <input required aria-label="Full name" placeholder="Full name" className={field} value={name} onChange={(e) => setName(e.target.value)} />}
         <input required type="email" aria-label="Email" placeholder="Email" className={field} value={email} onChange={(e) => setEmail(e.target.value)} />
@@ -54,7 +59,7 @@ export default function AuthForm({ mode }: { mode: "login" | "signup" }) {
         {err && <p className="text-sm text-destructive">{err}</p>}
         {msg && <p className="text-sm text-primary">{msg}</p>}
         <button disabled={busy} className="w-full rounded-xl bg-primary py-3 font-semibold text-primary-foreground shadow-lg shadow-primary/30 disabled:opacity-60">
-          {busy ? "Please wait..." : forgotMode ? "Send reset link" : mode === "login" ? "Sign in" : "Create account"}
+          {busy ? "Please wait..." : forgotMode ? "Send 6-digit code" : mode === "login" ? "Sign in" : "Create account"}
         </button>
       </form>
       <div className="mt-5 flex justify-between text-sm">

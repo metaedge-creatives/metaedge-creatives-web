@@ -19,7 +19,10 @@ import { field } from "./AuthForm";
 import AdminLogin, { AdminScreen } from "./AdminLogin";
 import { AdminShell, Overview } from "@/components/admin/AdminShell";
 import WebsiteEditor from "@/components/builder/WebsiteEditor";
-import { BlogManager, CareersManager, FaqManager } from "@/components/admin/ContentManagers";
+import { BlogManager, FaqManager } from "@/components/admin/ContentManagers";
+import { CareerWorkspace } from "@/components/admin/ApplicationManager";
+import { BackupManager } from "@/components/admin/BackupManager";
+import { NotificationCenter } from "@/components/admin/NotificationCenter";
 
 const glass = "rounded-lg border border-border bg-card shadow-sm";
 
@@ -68,8 +71,10 @@ export default function Admin() {
           pages: <WebsiteEditor section={editor} go={goEditor} />,
           emails: <EmailStudio />,
           submissions: <Submissions />,
+          notifications: <NotificationCenter openEmailStudio={() => go("emails")} />,
+          backups: <BackupManager />,
           blog: <BlogManager />,
-          careers: <CareersManager />,
+          careers: <CareerWorkspace />,
           faqs: <FaqManager />,
           settings: (
             <AdminSettings

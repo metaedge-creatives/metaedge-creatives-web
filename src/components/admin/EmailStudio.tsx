@@ -74,6 +74,9 @@ export default function EmailStudio() {
     email: "jordan@example.com",
     position: "Designer",
     message: "I would like to discuss a new project.",
+    code: "123456",
+    status: "shortlisted",
+    update: "We would like to invite you to an interview.",
   };
   if (designs.isLoading)
     return <p className="py-12 text-muted-foreground">Loading email templates…</p>;

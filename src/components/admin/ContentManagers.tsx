@@ -548,7 +548,7 @@ export function CareersManager() {
       <Head
         icon={Briefcase}
         title="Careers"
-        desc="Post job openings. Applications go to Workspace Hub and your CRM."
+        desc="Post job openings. Applications and resumes are stored here and also sent to Workspace Hub and your CRM."
         action={
           <Button
             onClick={() => {

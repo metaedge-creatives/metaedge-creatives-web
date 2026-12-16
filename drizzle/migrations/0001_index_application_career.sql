@@ -1,0 +1,1 @@
+CREATE INDEX job_applications_career_id_idx ON public.job_applications(career_id);

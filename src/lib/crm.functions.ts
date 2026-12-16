@@ -18,12 +18,37 @@ export const submitLead = createServerFn({ method: "POST" })
     }
     // Every submission is also kept on the website, so it shows in Admin → Submissions.
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const { error } = await supabaseAdmin.from("website_submissions").insert({
+    const { data: submission, error } = await supabaseAdmin.from("website_submissions").insert({
       kind: data.kind, name: data.name ?? null, email: data.email ?? null, phone: data.phone ?? null,
       company: data.company ?? null, message: data.message ?? null, page: data.page ?? null, delivered_to_crm: delivered,
-    });
+    }).select("id").single();
     if (error) console.error("Could not save submission", error);
     if (error && !delivered) throw new Error("We couldn't send your message. Please try again or email us directly.");
+
+    // Chats and applications send their own richer notifications at the point they are created.
+    if (data.kind !== "chat" && data.kind !== "job_application") {
+      try {
+        const { notifyAdmins } = await import("@/lib/notifications.server");
+        await notifyAdmins({
+          kind: "form",
+          eventId: submission?.id || crypto.randomUUID(),
+          title: data.kind === "newsletter" ? "New newsletter subscription" : "New website form submission",
+          body: `${data.name || data.email || "A visitor"} submitted the ${data.kind} form.${data.message ? `\n\n${data.message}` : ""}`,
+          link: "/admin?section=submissions",
+          email: data.email || undefined,
+          metadata: { submissionId: submission?.id, kind: data.kind },
+        });
+        if (data.kind === "contact" && data.email) {
+          const { sendTemplateEmail } = await import("@/lib/email-templates/send-email");
+          await sendTemplateEmail("contact-received", data.email, {
+            templateData: { name: data.name || "there", email: data.email, message: data.message || "" },
+            idempotencyKey: `contact-received-${submission?.id || crypto.randomUUID()}`,
+          });
+        }
+      } catch (notificationError) {
+        console.error("Form notification failed", notificationError);
+      }
+    }
     return { ok: true };
   });
 

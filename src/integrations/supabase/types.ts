@@ -27,6 +27,79 @@ export type Database = {
         }
         Relationships: []
       }
+      admin_notifications: {
+        Row: {
+          body: string
+          created_at: string
+          id: string
+          kind: string
+          link: string | null
+          metadata: NonNullable<Json>
+          read_at: string | null
+          title: string
+        }
+        ComputedFields: never
+        Insert: {
+          body?: string
+          created_at?: string
+          id?: string
+          kind: string
+          link?: string | null
+          metadata?: NonNullable<Json>
+          read_at?: string | null
+          title: string
+        }
+        Update: {
+          body?: string
+          created_at?: string
+          id?: string
+          kind?: string
+          link?: string | null
+          metadata?: NonNullable<Json>
+          read_at?: string | null
+          title?: string
+        }
+        Relationships: []
+      }
+      application_updates: {
+        Row: {
+          application_id: string
+          created_at: string
+          created_by: string | null
+          email_sent: boolean
+          id: string
+          message: string
+          status: string
+        }
+        ComputedFields: never
+        Insert: {
+          application_id: string
+          created_at?: string
+          created_by?: string | null
+          email_sent?: boolean
+          id?: string
+          message?: string
+          status: string
+        }
+        Update: {
+          application_id?: string
+          created_at?: string
+          created_by?: string | null
+          email_sent?: boolean
+          id?: string
+          message?: string
+          status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "application_updates_application_id_fkey"
+            columns: ["application_id"]
+            isOneToOne: false
+            referencedRelation: "job_applications"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       blog_posts: {
         Row: {
           content: string
@@ -306,6 +379,109 @@ export type Database = {
           id?: string
           is_active?: boolean
           question?: string
+        }
+        Relationships: []
+      }
+      job_applications: {
+        Row: {
+          address: string
+          admin_notes: string
+          career_id: string | null
+          created_at: string
+          email: string
+          first_name: string
+          id: string
+          last_name: string
+          phone: string
+          portfolio_url: string | null
+          position: string
+          resume_name: string
+          resume_path: string
+          resume_size: number
+          resume_type: string
+          status: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          address: string
+          admin_notes?: string
+          career_id?: string | null
+          created_at?: string
+          email: string
+          first_name: string
+          id?: string
+          last_name: string
+          phone: string
+          portfolio_url?: string | null
+          position: string
+          resume_name: string
+          resume_path: string
+          resume_size: number
+          resume_type: string
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          address?: string
+          admin_notes?: string
+          career_id?: string | null
+          created_at?: string
+          email?: string
+          first_name?: string
+          id?: string
+          last_name?: string
+          phone?: string
+          portfolio_url?: string | null
+          position?: string
+          resume_name?: string
+          resume_path?: string
+          resume_size?: number
+          resume_type?: string
+          status?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "job_applications_career_id_fkey"
+            columns: ["career_id"]
+            isOneToOne: false
+            referencedRelation: "careers"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      password_reset_codes: {
+        Row: {
+          attempts: number
+          code_hash: string
+          consumed_at: string | null
+          created_at: string
+          email: string
+          expires_at: string
+          id: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          attempts?: number
+          code_hash: string
+          consumed_at?: string | null
+          created_at?: string
+          email: string
+          expires_at: string
+          id?: string
+          user_id: string
+        }
+        Update: {
+          attempts?: number
+          code_hash?: string
+          consumed_at?: string | null
+          created_at?: string
+          email?: string
+          expires_at?: string
+          id?: string
+          user_id?: string
         }
         Relationships: []
       }

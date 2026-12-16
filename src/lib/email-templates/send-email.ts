@@ -1,178 +1,58 @@
-import { createClient } from '@supabase/supabase-js'
-import { readEmailDesigns, emailKinds, type EmailKind } from '@/lib/email-design'
-import * as React from 'react'
-import { render } from '@react-email/render'
-import {
-  EmailAPIError,
-  cancelLovableEmail,
-  sendLovableEmail,
-  type EmailAttachment,
-  type EmailCancelResponse,
-} from '@lovable.dev/email-js'
-import { TEMPLATES } from './registry'
+import React from "react";
+import { render } from "@react-email/render";
+import { createClient } from "@supabase/supabase-js";
+import type { Database } from "@/integrations/supabase/types";
+import { sendResendEmail } from "@/lib/resend.server";
+import { defaultEmailDesign, emailKinds, fillEmailText, readEmailDesigns, type EmailDesign, type EmailDesignData, type EmailKind } from "@/lib/email-design";
+import { BusinessEmail } from "@/lib/email-templates/business";
 
-// Server-only: reads LOVABLE_API_KEY. Never import from client components.
+export type SendTemplateEmailOptions = {
+  templateData?: Record<string, unknown>;
+  replyTo?: string;
+  idempotencyKey?: string;
+};
 
-// Configuration baked in at scaffold time
-const SITE_NAME = "MetaEdge Creatives"
-// SENDER_DOMAIN is the verified sender FQDN: a delegated subdomain (e.g., "notify.example.com"), or, on a
-// domain registered through Lovable, the domain itself or a name under it (e.g., "example.com", "app.example.com").
-// It MUST match the sender verified in Lovable's email setup.
-const SENDER_DOMAIN = "notify.luxorchauffeursmelbourne.metaedgecreatives.com"
-// FROM_DOMAIN is the domain shown in the From: header (e.g., "example.com").
-// Can be the root domain when display_from_root is enabled — this is cosmetic only.
-const FROM_DOMAIN = "notify.luxorchauffeursmelbourne.metaedgecreatives.com"
+export type SendTemplateEmailResult = { sent: true; id: string };
 
-export type SendTemplateEmailResult =
-  | { sent: true }
-  | { sent: false; reason: 'recipient_suppressed' }
-  | { sent: false; reason: 'scheduled' }
-
-export interface SendTemplateEmailOptions {
-  templateData?: Record<string, any> | undefined
-  /** Dedupes retries of the same logical send; defaults to a random UUID (no dedupe). */
-  idempotencyKey?: string | undefined
-  replyTo?: string | undefined
-  /**
-   * Files to attach, each `{ filename, content, content_type? }` with `content` as bytes (Uint8Array, ArrayBuffer or Blob).
-   * A file is a plain attachment, never an inline image. The email is sent with every file or not at all.
-   */
-  attachments?: EmailAttachment[] | undefined
-  /**
-   * Holds the email until this time (a Date, or an RFC 3339 string with Z or an offset), at most 30 days less one minute ahead.
-   * Needs an idempotencyKey: cancelTemplateEmail takes the email back by it.
-   */
-  sendAt?: Date | string | undefined
-  /**
-   * Only for an email the recipient needs in order to complete, or keep a record of, something
-   * they or the person they are dealing with started. It is sent without the unsubscribe
-   * footer, and an unsubscribe does not stop it.
-   */
-  essential?: boolean | undefined
+function publicServerClient() {
+  const key = process.env["SUPABASE_PUBLISHABLE_KEY"]!;
+  return createClient<Database>(process.env["SUPABASE_URL"]!, key, {
+    auth: { persistSession: false },
+    global: {
+      fetch: (input, init) => {
+        const headers = new Headers(init?.headers);
+        if (key.startsWith("sb_") && headers.get("Authorization") === `Bearer ${key}`) headers.delete("Authorization");
+        headers.set("apikey", key);
+        return fetch(input, { ...init, headers });
+      },
+    },
+  });
 }
 
-/**
- * Renders a registered template and sends it through Lovable's managed email
- * API. Suppression, retries, and rate limits are enforced by Lovable
- * server-side. A suppressed recipient and an email held for its sendAt are
- * expected outcomes ({ sent: false } with a reason); any other failure throws —
- * EmailAPIError exposes .code and .status for branching.
- */
-export async function sendTemplateEmail(
-  templateName: string,
-  to: string,
-  options: SendTemplateEmailOptions = {}
-): Promise<SendTemplateEmailResult> {
-  const apiKey = process.env['LOVABLE_API_KEY']
-  if (!apiKey) {
-    throw new Error('LOVABLE_API_KEY is not configured')
-  }
-
-  const template = TEMPLATES[templateName]
-  if (!template) {
-    throw new Error(
-      `Template '${templateName}' not found. Available: ${Object.keys(TEMPLATES).join(', ')}`
-    )
-  }
-
-  // Template-level `to` takes precedence — notification templates always
-  // send to their fixed address.
-  const recipient = template.to || to
-  if (!recipient) {
-    throw new Error('Recipient is required (the template defines no fixed recipient)')
-  }
-
-  // A send time under another name would be dropped, and the email would leave at once.
-  const given: Record<string, unknown> = { ...options }
-  for (const name of ['send_at', 'scheduledAt', 'scheduled_at']) {
-    if (given[name] != null) {
-      throw new Error(`Unknown option '${name}': pass the send time as sendAt`)
-    }
-  }
-  if (options.sendAt !== undefined && !options.idempotencyKey) {
-    throw new Error('sendAt needs an idempotencyKey: cancelTemplateEmail takes the email back by it')
-  }
-  const sendAt = options.sendAt instanceof Date ? options.sendAt.toISOString() : options.sendAt
-
-  const templateData: Record<string, any> = { ...(options.templateData ?? {}) }
-  // Apply the email design saved in the Admin portal, unless the caller passed one.
-  if (emailKinds.includes(templateName as EmailKind) && !templateData['design']) {
-    const url = process.env['SUPABASE_URL']
-    const key = process.env['SUPABASE_PUBLISHABLE_KEY']
-    if (!url || !key) throw new Error('Email design storage is not configured')
-    const db = createClient(url, key, {
-      auth: { persistSession: false, autoRefreshToken: false },
-      global: {
-        fetch: (input, init) => {
-          const headers = new Headers(init?.headers)
-          if (key.startsWith('sb_') && headers.get('Authorization') === `Bearer ${key}`)
-            headers.delete('Authorization')
-          headers.set('apikey', key)
-          return fetch(input, { ...init, headers })
-        },
-      },
-    })
-    const result = await db
-      .from('site_settings')
-      .select('value')
-      .eq('key', 'email_templates')
-      .maybeSingle()
-    if (result.error) throw new Error('Could not load saved email template')
-    const design = readEmailDesigns(result.data?.value)[templateName as EmailKind]
-    if (design) templateData['design'] = design
-  }
-  const element = React.createElement(template.component, templateData)
-  const html = await render(element)
-  const text = await render(element, { plainText: true })
-  const subject =
-    typeof template.subject === 'function'
-      ? template.subject(templateData)
-      : template.subject
-
+async function loadEmailDesign(kind: EmailKind): Promise<EmailDesign> {
   try {
-    const response = await sendLovableEmail(
-      {
-        to: recipient,
-        from: { name: SITE_NAME, address: `noreply@${FROM_DOMAIN}` },
-        sender_domain: SENDER_DOMAIN,
-        subject,
-        html,
-        text,
-        purpose: 'transactional',
-        label: templateName,
-        idempotency_key: options.idempotencyKey || crypto.randomUUID(),
-        ...(options.replyTo ? { reply_to: options.replyTo } : {}),
-        ...(options.attachments !== undefined ? { attachments: options.attachments } : {}),
-        ...(sendAt !== undefined ? { send_at: sendAt } : {}),
-        ...(options.essential ? { essential: true } : {}),
-      },
-      { apiKey, sendUrl: process.env['LOVABLE_SEND_URL'] }
-    )
-    if (response.status === 'scheduled') {
-      return { sent: false, reason: 'scheduled' }
-    }
-  } catch (error) {
-    if (error instanceof EmailAPIError && error.code === 'recipient_suppressed') {
-      return { sent: false, reason: 'recipient_suppressed' }
-    }
-    throw error
+    const { data, error } = await publicServerClient().from("site_settings").select("value").eq("key", "email_templates").maybeSingle();
+    if (error) return defaultEmailDesign(kind);
+    const saved = readEmailDesigns(data?.value)[kind];
+    return saved || defaultEmailDesign(kind);
+  } catch {
+    return defaultEmailDesign(kind);
   }
-
-  return { sent: true }
 }
 
-/**
- * Takes back an email that has not left yet, by the idempotencyKey it was sent with.
- * An email that already left, or a key no email was sent under, resolves { cancelled: false }; only a failed call throws.
- */
-export async function cancelTemplateEmail(idempotencyKey: string): Promise<EmailCancelResponse> {
-  const apiKey = process.env['LOVABLE_API_KEY']
-  if (!apiKey) {
-    throw new Error('LOVABLE_API_KEY is not configured')
-  }
-
-  return cancelLovableEmail(
-    { idempotency_key: idempotencyKey },
-    { apiKey, sendUrl: process.env['LOVABLE_SEND_URL'] }
-  )
+export async function sendTemplateEmail(kind: EmailKind, to: string, options: SendTemplateEmailOptions = {}): Promise<SendTemplateEmailResult> {
+  if (!emailKinds.includes(kind)) throw new Error(`Unknown email template: ${kind}`);
+  const design = await loadEmailDesign(kind);
+  const values = { ...options.templateData } as EmailDesignData;
+  const element = React.createElement(BusinessEmail, { design, data: values });
+  const [html, text] = await Promise.all([render(element), render(element, { plainText: true })]);
+  const result = await sendResendEmail({
+    to,
+    subject: fillEmailText(design.subject, values),
+    html,
+    text,
+    ...(options.replyTo ? { replyTo: options.replyTo } : {}),
+    ...(options.idempotencyKey ? { idempotencyKey: options.idempotencyKey } : {}),
+  });
+  return { sent: true, id: result.id };
 }

@@ -1,5 +1,20 @@
 {
   "version": "7",
   "dialect": "postgresql",
-  "entries": []
+  "entries": [
+    {
+      "idx": 0,
+      "version": "7",
+      "when": 1797442570622,
+      "tag": "0000_add_applications_notifications_and_reset_codes",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1797442640737,
+      "tag": "0001_index_application_career",
+      "breakpoints": true
+    }
+  ]
 }

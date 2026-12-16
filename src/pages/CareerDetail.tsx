@@ -26,7 +26,7 @@ import CTA from "@/components/CTA";
 import { sendJobApplication } from "@/lib/integrations";
 import portfolioBg from "@/assets/bg-portfolio.webp";
 
-export function ApplicationForm({ job, onClose }: { job: Pick<Career, "title">; onClose: () => void }) {
+export function ApplicationForm({ job, onClose }: { job: Pick<Career, "title"> & { id?: string }; onClose: () => void }) {
   const [firstName, setFirstName] = useState("");
   const [lastName, setLastName] = useState("");
   const [email, setEmail] = useState("");
@@ -40,7 +40,8 @@ export function ApplicationForm({ job, onClose }: { job: Pick<Career, "title">; 
   const submitMutation = useMutation({
     mutationFn: async () => {
       setIsUploading(true);
-      await sendJobApplication({ firstName, lastName, email, phone, address, position: job.title, portfolioUrl, resume: cvFile });
+      if (!cvFile) throw new Error("Please attach your resume");
+      await sendJobApplication({ firstName, lastName, email, phone, address, position: job.title, careerId: job.id, portfolioUrl, resume: cvFile });
     },
     onSuccess: () => {
       setIsUploading(false);
@@ -60,7 +61,7 @@ export function ApplicationForm({ job, onClose }: { job: Pick<Career, "title">; 
     },
   });
 
-  const isValid = firstName && lastName && email && phone && address;
+  const isValid = firstName && lastName && email && phone && address && cvFile;
 
   return (
     <motion.div
@@ -174,7 +175,7 @@ export function ApplicationForm({ job, onClose }: { job: Pick<Career, "title">; 
 
           <div>
             <label className="block text-sm font-medium mb-1.5">
-              Upload CV / Resume
+              Upload CV / Resume <span className="text-red-500">*</span>
             </label>
             <div className="relative">
               <label className="flex items-center gap-3 px-4 py-3 rounded-xl border-2 border-dashed border-gray-200 hover:border-primary/40 transition-colors cursor-pointer bg-gray-50/50">
@@ -188,6 +189,7 @@ export function ApplicationForm({ job, onClose }: { job: Pick<Career, "title">; 
                 </div>
                 <input
                   type="file"
+                  required
                   accept=".pdf,.doc,.docx"
                   className="hidden"
                   onChange={(e) => {

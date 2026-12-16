@@ -30,6 +30,25 @@ export const startChat = createServerFn({ method: "POST" })
       .insert({ visitor_name: data.name, visitor_email: data.email, visitor_phone: data.phone, page: data.page ?? null })
       .select("id, visitor_token").single();
     if (error || !row) throw new Error("Could not start chat");
+    try {
+      const { notifyAdmins } = await import("@/lib/notifications.server");
+      const { sendTemplateEmail } = await import("@/lib/email-templates/send-email");
+      await notifyAdmins({
+        kind: "chat",
+        eventId: row.id,
+        title: `New live chat from ${data.name}`,
+        body: `${data.name} started a chat. Open Admin → Live chat to reply.`,
+        link: "/admin?section=chats",
+        email: data.email,
+        metadata: { conversationId: row.id },
+      });
+      await sendTemplateEmail("chat-started", data.email, {
+        templateData: { name: data.name, email: data.email },
+        idempotencyKey: `chat-started-${row.id}`,
+      });
+    } catch (notificationError) {
+      console.error("Chat notification failed", notificationError);
+    }
     return { id: row.id, token: row.visitor_token };
   });
 

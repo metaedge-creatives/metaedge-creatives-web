@@ -38,7 +38,7 @@ use the editor.
 - Home page sections are imported eagerly and server-rendered (no IntersectionObserver/React.lazy gating). Why: lazy gating left large blank areas while visitors scrolled.
 - Before hydration, styles.css forces framer-motion `opacity:0` inline styles visible, and SiteLayout sets MotionGlobalConfig.instantAnimations until `html[data-hydrated]` is set. Mark elements that must stay hidden (inactive slides, hover glows) with `data-keep-hidden`. Why: entrance animations otherwise leave pages blank while scripts load.
 - Login/Sign Up link to the CRM portal (src/lib/crm-links.ts). Why: client accounts live in the CRM.
-- Form leads go to the CRM via the submitLead server fn (adds WEBSITE_ACCESS_KEY server-side); resumes go browser→Workspace Hub. Why: the CRM key must never reach the browser.
+- Leads use submitLead with a server-side CRM key; submitJobApplication saves private resumes locally before forwarding them. Why: external failures must not lose applicants.
 - Live chat lives in Lovable Cloud (chat_conversations/chat_messages); visitors have no account and reach their chat only via server functions in src/lib/chat.functions.ts that check a per-chat visitor_token; admins reply via RLS (has_role admin). Why: the CRM has no public chat API.
 - Accounts use Lovable Cloud auth through src/hooks/use-client-auth.ts; admins are granted by the signup trigger from public.admin_emails (or a user_roles row). Why: roles must never come from user-editable data.
 - Portfolio = static src/data/portfolio.ts (+ portfolio-more.ts) plus portfolio_projects rows merged by src/hooks/use-projects.ts. Project images are links because the workspace blocks public storage buckets.
@@ -49,7 +49,7 @@ use the editor.
 - Careers, blog posts and FAQs are Lovable Cloud tables (careers, blog_posts, faqs) read via src/hooks/use-content.ts and managed in Admin → Careers / Blog / FAQs. Why: the imported pages called the old Replit /api endpoints, which don't exist here.
 - Admin portal uses a left sidebar and a separate ten-section Website editor navigation in AdminShell; SiteLayout skips public chrome on /admin. Why: editing tools must replace administration navigation inside the Website editor.
 - Admin and client portals are separate: /admin shows its own dark sign-in (src/pages/account/AdminLogin.tsx) and never sends people to /client/login; password reset links carry ?portal=admin|client so /reset-password returns to the right portal. Why: owner wants the two portals entirely different.
-- App emails use the server-only managed sender and React Email registry in src/lib/email-templates; /lovable/ routes authenticate themselves and bypass app middleware. Why: managed delivery needs no application queues or email tables.
+- App emails use server-only Resend and the React Email registry; recovery uses hashed six-digit codes. Why: the owner chose Resend and shared editable designs.
 
 - Website-wide editor settings live in site_settings.value under website_editor, with existing admin-only writes; public chrome consumes that configuration and websiteSeoMiddleware serves validated redirects, robots and sitemap. Why: one saved source controls the live website without changing coded page content.
 
