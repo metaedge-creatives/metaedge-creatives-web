@@ -61,3 +61,4 @@ use the editor.
 - Reusable sections live in website_editor.savedSections and are cloned with new IDs on insertion; JSON layout import is validated against the widget registry. Why: templates can be shared across pages without duplicate element IDs or unsupported widgets.
 - Inner page heroes use GlossyHero.tsx (dark maroon, like Portfolio); bodies stay light. Why: owner choice.
 - `.site-page-content` in styles.css glosses light rounded cards site-wide; opt out with `data-no-gloss`. Why: glossy look everywhere.
+- Coolify uses Dockerfile + build:coolify. Why: Node; managed build unchanged.

@@ -1,4 +1,12 @@
 # Website fixes and app connections
+## Current request: Coolify deployment
+- [x] Diagnose the screenshot and supply a Node production target, start command and Dockerfile.
+- [x] Add a credential-free liveness probe and deployment instructions covering ports, secrets and backend migration prerequisites.
+- [x] Audit hosting dependencies and update robots/sitemap links to the current hosting domain without changing records or permissions.
+- [x] Run 77 regression tests; preview build OK; health, homepage, admin sign-in, robots and sitemap return 200 with no browser errors.
+- [ ] Verify the Docker image and live Coolify deployment — requires the owner's Coolify deployment/logs; Docker is unavailable here.
+- [ ] Verify all features on an independent backend — requires migrating managed auth/data/files to an owner-controlled backend; the current privileged key cannot be exported.
+
 ## Current request: one complete Job Applicants menu
 - [x] Make Job Applicants a separate admin menu and remove the Applicants and Resumes menus.
 - [x] Combine job-linked and general applications, resume tools, filters, exports, interviews and candidate emails in Job Applicants.

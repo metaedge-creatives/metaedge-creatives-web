@@ -12,6 +12,8 @@ import { loadEnv } from "vite";
 import path from "node:path";
 
 export default defineConfig({
+  // Coolify needs a listening Node server; Lovable keeps its managed target.
+  ...(process.env["NITRO_PRESET"] === "node-server" ? { nitro: { preset: "node-server" } } : {}),
   vite: {
     plugins: [{
       name: "email-server-env",

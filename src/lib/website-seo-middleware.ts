@@ -4,6 +4,7 @@ import { createMiddleware } from "@tanstack/react-start";
 import { createClient } from "@supabase/supabase-js";
 import { mergeWebsiteConfig, safeWebsiteLink, sitePages, validateRedirect } from "./website-config";
 import type { WebsiteConfig } from "./website-config";
+import { websiteOrigin } from "./website-origin";
 let cached: { config: WebsiteConfig; expires: number } | undefined;
 const xmlEscape = (s: string) =>
   s.replace(
@@ -66,7 +67,7 @@ export const websiteSeoMiddleware = createMiddleware().server(async ({ request, 
       [
         "User-agent: *",
         ...paths.map((s) => `Disallow: ${s}`),
-        "Sitemap: https://metaedge-web.lovable.app/sitemap.xml",
+        `Sitemap: ${websiteOrigin(request.url)}/sitemap.xml`,
       ].join("\n"),
       { headers: { "Content-Type": "text/plain; charset=utf-8" } },
     );
@@ -108,7 +109,7 @@ export const websiteSeoMiddleware = createMiddleware().server(async ({ request, 
       ...products.map((p) => `/products/${p.slug}`),
       ...projects.map((p) => `/portfolio/${p.slug}`),
     ];
-    const origin = "https://metaedge-web.lovable.app";
+    const origin = websiteOrigin(request.url);
     const body = `<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${[
       ...new Set(paths),
     ]
