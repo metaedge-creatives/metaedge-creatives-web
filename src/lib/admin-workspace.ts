@@ -1,4 +1,4 @@
-export const websiteWorkspaceTabs = ["leads", "job-applicants", "applicants", "resumes", "connection"] as const;
+export const websiteWorkspaceTabs = ["leads", "connection"] as const;
 export type WebsiteWorkspaceTab = typeof websiteWorkspaceTabs[number];
 
 export function isWebsiteWorkspaceTab(value: string | null): value is WebsiteWorkspaceTab {
@@ -9,20 +9,45 @@ export function isWebsiteWorkspaceSection(section: string | null): boolean {
   return section === "workspace" || section === "submissions" || isWebsiteWorkspaceTab(section);
 }
 
-export function resolveWebsiteWorkspaceTab(section: string | null, tab: string | null): WebsiteWorkspaceTab {
-  if (isWebsiteWorkspaceTab(tab)) return tab;
-  if (section === "submissions") return "leads";
-  return isWebsiteWorkspaceTab(section) ? section : "leads";
+export function isJobApplicantsLink(section: string | null, tab: string | null = null): boolean {
+  const applicantSections = ["job-applicants", "applicants", "resumes"];
+  return applicantSections.includes(section ?? "") || (section === "workspace" && applicantSections.includes(tab ?? ""));
 }
 
-export type ApplicationScope = "job" | "general" | "resumes";
+export function resolveWebsiteWorkspaceTab(section: string | null, tab: string | null): WebsiteWorkspaceTab {
+  if (isWebsiteWorkspaceTab(tab)) return tab;
+  return section === "connection" ? "connection" : "leads";
+}
 
-export function applicationInScope(
-  application: { career_id: string | null; resume_path?: string | null },
-  scope: ApplicationScope,
-): boolean {
-  if (scope === "resumes") return Boolean(application.resume_path);
-  return scope === "job" ? Boolean(application.career_id) : !application.career_id;
+export type JobApplicationTypeFilter = "all" | "job" | "general";
+export type ResumeFileFilter = "all" | "pdf" | "word";
+
+export function filterJobApplications<T extends {
+  career_id: string | null;
+  first_name: string;
+  last_name: string;
+  email: string;
+  position: string;
+  resume_name: string;
+  resume_type: string;
+  status: string;
+}>(rows: T[], options: {
+  applicationType?: JobApplicationTypeFilter;
+  resumeType?: ResumeFileFilter;
+  status?: string;
+  query?: string;
+} = {}): T[] {
+  const query = options.query?.trim().toLowerCase() ?? "";
+  return rows.filter((row) => {
+    if (options.applicationType === "job" && !row.career_id) return false;
+    if (options.applicationType === "general" && row.career_id) return false;
+    const isPdf = row.resume_type === "application/pdf";
+    if (options.resumeType === "pdf" && !isPdf) return false;
+    if (options.resumeType === "word" && isPdf) return false;
+    if (options.status && row.status !== options.status) return false;
+    if (!query) return true;
+    return `${row.first_name} ${row.last_name} ${row.email} ${row.position} ${row.resume_name}`.toLowerCase().includes(query);
+  });
 }
 
 export type LeadFilter = "all" | "contact" | "newsletter" | "chat";

@@ -3,8 +3,8 @@ import { useServerFn } from "@tanstack/react-start";
 import { BriefcaseBusiness, CalendarDays, CheckCircle2, Download, ExternalLink, FileText, Mail, MapPin, Phone, RefreshCw, Search, Send, UserRound, X } from "lucide-react";
 import { CareersManager } from "@/components/admin/ContentManagers";
 import { deleteJobApplication, getApplicationUpdates, getResumeDownloadUrl, listJobApplications, scheduleInterview, updateJobApplication } from "@/lib/applications.functions";
-import { applicationInScope, downloadCsv, type ApplicationScope } from "@/lib/admin-workspace";
-import { CRM_URL } from "@/lib/integrations";
+import { downloadCsv, filterJobApplications, formatFileSize, type JobApplicationTypeFilter, type ResumeFileFilter } from "@/lib/admin-workspace";
+import { CRM_URL, WORKSPACE_HUB_URL } from "@/lib/integrations";
 
 const statuses = ["new", "reviewing", "shortlisted", "interview", "offered", "hired", "rejected"] as const;
 type Status = typeof statuses[number];
@@ -39,10 +39,12 @@ function localDateParts(iso: string | null) {
   return { date: local.slice(0, 10), time: local.slice(11, 16) };
 }
 
-export function ApplicationManager({ scope = "job" }: { scope?: Exclude<ApplicationScope, "resumes"> }) {
+export function ApplicationManager() {
   const [applications, setApplications] = useState<Application[]>([]);
   const [selectedId, setSelectedId] = useState("");
   const [statusFilter, setStatusFilter] = useState("");
+  const [applicationType, setApplicationType] = useState<JobApplicationTypeFilter>("all");
+  const [resumeType, setResumeType] = useState<ResumeFileFilter>("all");
   const [query, setQuery] = useState("");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -69,7 +71,7 @@ export function ApplicationManager({ scope = "job" }: { scope?: Exclude<Applicat
   async function refresh() {
     setLoading(true); setError("");
     try {
-      const rows = await list({ data: { scope } }) as unknown as Application[];
+      const rows = await list({ data: {} }) as unknown as Application[];
       setApplications(rows);
       if (!selectedId && rows[0]) setSelectedId(rows[0].id);
       if (selectedId && !rows.some((row) => row.id === selectedId)) setSelectedId(rows[0]?.id || "");
@@ -78,7 +80,7 @@ export function ApplicationManager({ scope = "job" }: { scope?: Exclude<Applicat
     }
     setLoading(false);
   }
-  useEffect(() => { void refresh(); }, [scope]);
+  useEffect(() => { void refresh(); }, []);
 
   const selected = applications.find((application) => application.id === selectedId) || null;
   useEffect(() => {
@@ -94,14 +96,15 @@ export function ApplicationManager({ scope = "job" }: { scope?: Exclude<Applicat
     return () => { document.body.style.overflow = previous; };
   }, [interviewOpen]);
 
-  const filtered = useMemo(() => {
-    const q = query.toLowerCase();
-    return applications.filter((application) =>
-      applicationInScope(application, scope) &&
-      (!statusFilter || application.status === statusFilter) &&
-      (!q || `${application.first_name} ${application.last_name} ${application.email} ${application.position}`.toLowerCase().includes(q)),
-    );
-  }, [applications, query, scope, statusFilter]);
+  const filtered = useMemo(() => filterJobApplications(applications, {
+    applicationType,
+    resumeType,
+    status: statusFilter,
+    query,
+  }), [applications, applicationType, query, resumeType, statusFilter]);
+  const resumeCount = applications.filter((application) => application.resume_path).length;
+  const pdfCount = applications.filter((application) => application.resume_type === "application/pdf").length;
+  const totalResumeBytes = applications.reduce((total, application) => total + application.resume_size, 0);
 
   async function openResume() {
     if (!selected) return;
@@ -176,15 +179,18 @@ export function ApplicationManager({ scope = "job" }: { scope?: Exclude<Applicat
 
   function exportApplications() {
     downloadCsv(
-      `${scope === "job" ? "job-applicants" : "general-applicants"}-${new Date().toISOString().slice(0, 10)}.csv`,
-      ["Applicant", "Email", "Phone", "Position", "Status", "Resume", "Applied", "Interview"],
+      `job-applicants-${new Date().toISOString().slice(0, 10)}.csv`,
+      ["Applicant", "Email", "Phone", "Position", "Application type", "Status", "Resume", "Resume type", "Resume bytes", "Applied", "Interview"],
       filtered.map((application) => [
         `${application.first_name} ${application.last_name}`,
         application.email,
         application.phone,
         application.position,
+        application.career_id ? "Job-specific" : "General application",
         statusLabel(application.status),
         application.resume_name,
+        application.resume_type,
+        application.resume_size,
         application.created_at,
         application.interview_at,
       ]),
@@ -195,21 +201,31 @@ export function ApplicationManager({ scope = "job" }: { scope?: Exclude<Applicat
     <section className="space-y-4">
       <div className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
         <div>
-          <p className="text-xs font-semibold uppercase tracking-wider text-primary">{scope === "job" ? "Job Applicants" : "Applicants"}</p>
-          <h1 className="mt-2 text-3xl font-bold">{scope === "job" ? "Job-specific applications" : "General applications"}</h1>
-          <p className="mt-2 text-sm text-muted-foreground">Review applications, download CVs, schedule interviews and email candidates.</p>
+          <p className="text-xs font-semibold uppercase tracking-wider text-primary">Job Applicants</p>
+          <h1 className="mt-2 text-3xl font-bold">All applications and resumes</h1>
+          <p className="mt-2 text-sm text-muted-foreground">Review job-specific and general applications, download private CVs, schedule interviews and email candidates—all in one place.</p>
         </div>
         <div className="flex flex-wrap gap-2">
           <button type="button" onClick={refresh} className="inline-flex items-center gap-2 rounded-xl border border-border/60 px-3 py-2 text-sm"><RefreshCw className="h-4 w-4" />Refresh</button>
           <button type="button" onClick={exportApplications} disabled={!filtered.length} className="inline-flex items-center gap-2 rounded-xl border border-border/60 px-3 py-2 text-sm disabled:opacity-50"><Download className="h-4 w-4" />Export CSV</button>
+          <a href={WORKSPACE_HUB_URL} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 rounded-xl border border-border/60 px-3 py-2 text-sm">Workspace Hub<ExternalLink className="h-4 w-4" /></a>
           <a href={`${CRM_URL}/website`} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 rounded-xl bg-primary px-3 py-2 text-sm font-semibold text-primary-foreground">Open CRM<ExternalLink className="h-4 w-4" /></a>
         </div>
+      </div>
+      <div className="grid gap-4 sm:grid-cols-3">
+        <article className="rounded-2xl border border-border/60 bg-card p-5 portal-gloss"><FileText className="h-5 w-5 text-primary" /><p className="mt-4 text-3xl font-bold">{resumeCount}</p><p className="mt-1 text-xs text-muted-foreground">Private resume files</p></article>
+        <article className="rounded-2xl border border-border/60 bg-card p-5 portal-gloss"><p className="text-3xl font-bold">{pdfCount}</p><p className="mt-1 text-xs text-muted-foreground">PDF files · {resumeCount - pdfCount} Word files</p></article>
+        <article className="rounded-2xl border border-border/60 bg-card p-5 portal-gloss"><p className="text-3xl font-bold">{formatFileSize(totalResumeBytes)}</p><p className="mt-1 text-xs text-muted-foreground">Total stored file size</p></article>
       </div>
       <div className="flex flex-wrap gap-2" aria-label="Filter applications by status">
         <button type="button" onClick={() => setStatusFilter("")} className={`rounded-xl px-4 py-2 text-sm font-medium ${!statusFilter ? "bg-primary text-primary-foreground" : "border border-border/60 bg-card"}`}>All ({applications.length})</button>
         {statuses.map((item) => <button type="button" key={item} onClick={() => setStatusFilter(item)} className={`rounded-xl px-4 py-2 text-sm font-medium ${statusFilter === item ? "bg-primary text-primary-foreground" : "border border-border/60 bg-card"}`}>{statusLabels[item]} ({applications.filter((application) => application.status === item).length})</button>)}
       </div>
-      <div className="relative max-w-xl"><Search className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" /><input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search name, email or position" className={`${input} pl-9`} /></div>
+      <div className="grid gap-3 rounded-2xl border border-border/60 bg-card p-4 md:grid-cols-[minmax(240px,1fr)_190px_190px]">
+        <label className="relative"><Search className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" /><input aria-label="Search applicants and resumes" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search applicant, position or filename" className={`${input} pl-9`} /></label>
+        <select aria-label="Filter application type" value={applicationType} onChange={(event) => setApplicationType(event.target.value as JobApplicationTypeFilter)} className={input}><option value="all">All application types</option><option value="job">Job-specific</option><option value="general">General applications</option></select>
+        <select aria-label="Filter resume type" value={resumeType} onChange={(event) => setResumeType(event.target.value as ResumeFileFilter)} className={input}><option value="all">All resume files</option><option value="pdf">PDF</option><option value="word">Word documents</option></select>
+      </div>
       {error && <p className="rounded-xl border border-destructive/20 bg-destructive/5 p-3 text-sm text-destructive">{error}</p>}
       <div className="grid gap-5 xl:grid-cols-[360px_1fr]">
         <div className="max-h-[760px] space-y-2 overflow-y-auto rounded-2xl border border-border/60 bg-card p-2">
@@ -217,6 +233,7 @@ export function ApplicationManager({ scope = "job" }: { scope?: Exclude<Applicat
             <button type="button" key={application.id} onClick={() => setSelectedId(application.id)} className={`w-full rounded-xl border p-3.5 text-left ${selectedId === application.id ? "border-primary/40 bg-primary/5" : "border-transparent hover:bg-muted/60"}`}>
               <div className="flex items-start justify-between gap-2"><p className="font-medium">{application.first_name} {application.last_name}</p><span className="rounded-full bg-primary/10 px-2 py-0.5 text-[10px] font-semibold text-primary">{statusLabel(application.status)}</span></div>
               <p className="mt-1 truncate text-xs text-muted-foreground">{application.position}</p>
+              <p className="mt-1 text-[11px] font-medium text-primary">{application.career_id ? "Job-specific" : "General application"}</p>
               <p className="mt-2 text-[11px] text-muted-foreground">{new Date(application.created_at).toLocaleDateString()}</p>
             </button>
           ))}

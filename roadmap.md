@@ -1,11 +1,18 @@
 # Website fixes and app connections
-## Current request: one combined website workspace
+## Current request: one complete Job Applicants menu
+- [x] Make Job Applicants a separate admin menu and remove the Applicants and Resumes menus.
+- [x] Combine job-linked and general applications, resume tools, filters, exports, interviews and candidate emails in Job Applicants.
+- [x] Keep Website Leads and Website Connection together in Website Workspace and redirect old applicant/resume links.
+- [x] Run focused and full tests and type checks.
+- [ ] Verify the signed-in desktop and mobile menus — owner sign-in has no matching account and temporary test-user approval is unavailable.
+
+## Previous request: one combined website workspace
 - [x] Replace the five separate sidebar entries with one Website Workspace menu.
 - [x] Combine leads, job applicants, general applicants, resumes and connection status in one tabbed workspace.
 - [x] Preserve existing deep links, filters, exports, interviews, secure resume downloads and CRM destinations.
 - [x] Run focused and full tests and verify the signed-in combined workspace.
 
-## Previous request: dedicated lead, applicant, resume and connection menus
+## Earlier request: dedicated lead, applicant, resume and connection menus
 - [x] Add separate Website Leads, Job Applicants, general Applicants, Resumes and Website Connection admin menus with direct CRM destinations.
 - [x] Add advanced lead filters, search, delivery states and CSV export.
 - [x] Split job-linked and general application workspaces while preserving status history, interviews and candidate emails.

@@ -1,29 +1,46 @@
 import { describe, expect, it } from "vitest";
-import { applicationInScope, filterWebsiteLeads, isWebsiteWorkspaceSection, resolveWebsiteWorkspaceTab, toCsv } from "@/lib/admin-workspace";
+import { filterJobApplications, filterWebsiteLeads, isJobApplicantsLink, isWebsiteWorkspaceSection, resolveWebsiteWorkspaceTab, toCsv } from "@/lib/admin-workspace";
 
-describe("combined website workspace", () => {
-  it("opens every former menu as a tab in the single workspace", () => {
+describe("website workspace and Job Applicants navigation", () => {
+  it("keeps only Website Leads and Website Connection in Website Workspace", () => {
     expect(isWebsiteWorkspaceSection("workspace")).toBe(true);
     expect(resolveWebsiteWorkspaceTab("submissions", null)).toBe("leads");
-    expect(resolveWebsiteWorkspaceTab("job-applicants", null)).toBe("job-applicants");
-    expect(resolveWebsiteWorkspaceTab("applicants", null)).toBe("applicants");
-    expect(resolveWebsiteWorkspaceTab("resumes", null)).toBe("resumes");
     expect(resolveWebsiteWorkspaceTab("connection", null)).toBe("connection");
-    expect(resolveWebsiteWorkspaceTab("workspace", "resumes")).toBe("resumes");
+    expect(resolveWebsiteWorkspaceTab("workspace", "connection")).toBe("connection");
     expect(resolveWebsiteWorkspaceTab("workspace", "unknown")).toBe("leads");
+  });
+
+  it("opens Job Applicants separately and redirects every old applicant or resume link", () => {
+    expect(isJobApplicantsLink("job-applicants")).toBe(true);
+    expect(isJobApplicantsLink("applicants")).toBe(true);
+    expect(isJobApplicantsLink("resumes")).toBe(true);
+    expect(isJobApplicantsLink("workspace", "job-applicants")).toBe(true);
+    expect(isJobApplicantsLink("workspace", "applicants")).toBe(true);
+    expect(isJobApplicantsLink("workspace", "resumes")).toBe(true);
+    expect(isJobApplicantsLink("workspace", "leads")).toBe(false);
   });
 });
 
-describe("dedicated applicant workspaces", () => {
-  it("separates job-linked and general applications without duplicating resume records", () => {
-    const job = { career_id: "7d3c7d51-1f75-4e64-a64f-1ae6b27f0b31", resume_path: "applications/job.pdf" };
-    const general = { career_id: null, resume_path: "applications/general.pdf" };
-    expect(applicationInScope(job, "job")).toBe(true);
-    expect(applicationInScope(job, "general")).toBe(false);
-    expect(applicationInScope(general, "job")).toBe(false);
-    expect(applicationInScope(general, "general")).toBe(true);
-    expect(applicationInScope(job, "resumes")).toBe(true);
-    expect(applicationInScope(general, "resumes")).toBe(true);
+describe("complete Job Applicants filtering", () => {
+  const rows = [
+    { career_id: "7d3c7d51-1f75-4e64-a64f-1ae6b27f0b31", first_name: "Ada", last_name: "Lovelace", email: "ada@example.com", position: "Engineer", resume_name: "ada-cv.pdf", resume_type: "application/pdf", status: "new" },
+    { career_id: null, first_name: "Grace", last_name: "Hopper", email: "grace@example.com", position: "General application", resume_name: "grace-resume.docx", resume_type: "application/vnd.openxmlformats-officedocument.wordprocessingml.document", status: "shortlisted" },
+  ];
+
+  it("shows job-specific and general applications together by default", () => {
+    expect(filterJobApplications(rows)).toHaveLength(2);
+  });
+
+  it("filters application type without removing either group from the main screen", () => {
+    expect(filterJobApplications(rows, { applicationType: "job" }).map((row) => row.first_name)).toEqual(["Ada"]);
+    expect(filterJobApplications(rows, { applicationType: "general" }).map((row) => row.first_name)).toEqual(["Grace"]);
+  });
+
+  it("keeps resume file, status and filename search filters in the same applicant list", () => {
+    expect(filterJobApplications(rows, { resumeType: "pdf" }).map((row) => row.first_name)).toEqual(["Ada"]);
+    expect(filterJobApplications(rows, { resumeType: "word" }).map((row) => row.first_name)).toEqual(["Grace"]);
+    expect(filterJobApplications(rows, { status: "shortlisted" }).map((row) => row.first_name)).toEqual(["Grace"]);
+    expect(filterJobApplications(rows, { query: "grace-resume" }).map((row) => row.first_name)).toEqual(["Grace"]);
   });
 });
 

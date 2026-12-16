@@ -20,7 +20,7 @@ import AdminLogin, { AdminScreen } from "./AdminLogin";
 import { AdminShell, Overview } from "@/components/admin/AdminShell";
 import WebsiteEditor from "@/components/builder/WebsiteEditor";
 import { BlogManager, FaqManager } from "@/components/admin/ContentManagers";
-import { CareerWorkspace } from "@/components/admin/ApplicationManager";
+import { ApplicationManager, CareerWorkspace } from "@/components/admin/ApplicationManager";
 import { BackupManager } from "@/components/admin/BackupManager";
 import { NotificationCenter } from "@/components/admin/NotificationCenter";
 
@@ -71,6 +71,7 @@ export default function Admin() {
           pages: <WebsiteEditor section={editor} go={goEditor} />,
           emails: <EmailCenter />,
           workspace: <WebsiteWorkspace />,
+          "job-applicants": <ApplicationManager />,
           notifications: <NotificationCenter openEmailStudio={() => go("emails")} />,
           backups: <BackupManager />,
           blog: <BlogManager />,

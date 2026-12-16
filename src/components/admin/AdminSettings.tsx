@@ -11,7 +11,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
 import { useClientAuth } from "@/hooks/use-client-auth";
-import { CRM_URL, WORKSPACE_HUB_URL } from "@/lib/integrations";
+import { CRM_URL } from "@/lib/integrations";
 export default function AdminSettings({
   website,
   children,
@@ -167,9 +167,7 @@ export default function AdminSettings({
         <div className="grid gap-4 sm:grid-cols-2">
           {[
             { name: "Website Leads in CRM", href: `${CRM_URL}/leads` },
-            { name: "Job Applicants in CRM", href: `${CRM_URL}/website` },
-            { name: "General Applicants in CRM", href: `${CRM_URL}/website` },
-            { name: "Resumes in Workspace Hub", href: WORKSPACE_HUB_URL },
+            { name: "Job Applicants and Resumes in CRM", href: `${CRM_URL}/website` },
             { name: "Website Connection in CRM", href: `${CRM_URL}/settings/website` },
           ].map((v) => (
             <Button variant="outline" className="h-24 justify-between p-5" key={v.name} asChild>

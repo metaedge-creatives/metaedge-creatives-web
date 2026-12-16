@@ -1,15 +1,14 @@
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { Briefcase, CheckCircle2, Contact, ExternalLink, FileText, Globe, RefreshCw, Settings2, XCircle } from "lucide-react";
+import { Briefcase, CheckCircle2, Contact, ExternalLink, Globe, RefreshCw, Settings2, XCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
 import { listCrmLeads } from "@/lib/crm.functions";
-import { CRM_URL, WORKSPACE_HUB_URL } from "@/lib/integrations";
+import { CRM_URL } from "@/lib/integrations";
 
 const destinations = [
   { name: "Website Leads", detail: "Contact enquiries, newsletter subscriptions and chat contacts", href: `${CRM_URL}/leads`, icon: Contact },
-  { name: "Job Applicants", detail: "Applications and candidate records in the CRM website workspace", href: `${CRM_URL}/website`, icon: Briefcase },
-  { name: "Resumes", detail: "Private resume delivery and application files in Workspace Hub", href: WORKSPACE_HUB_URL, icon: FileText },
+  { name: "Job Applicants", detail: "All applications, private resumes and candidate records in one workspace", href: `${CRM_URL}/website`, icon: Briefcase },
   { name: "CRM Website Connection", detail: "Connection credentials, content delivery and website settings", href: `${CRM_URL}/settings/website`, icon: Settings2 },
 ];
 
@@ -58,7 +57,7 @@ export default function WebsiteConnection() {
         </div>
       </section>
 
-      <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
+      <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
         {destinations.map((destination) => (
           <article key={destination.name} className="flex flex-col rounded-2xl border border-border/60 bg-card p-5 portal-gloss">
             <destination.icon className="h-6 w-6 text-primary" /><h2 className="mt-4 font-bold">{destination.name}</h2><p className="mb-5 mt-2 flex-1 text-xs leading-5 text-muted-foreground">{destination.detail}</p>

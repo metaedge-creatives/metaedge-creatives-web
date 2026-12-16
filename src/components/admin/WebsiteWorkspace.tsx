@@ -1,16 +1,11 @@
 import { useEffect, useState } from "react";
-import { Briefcase, Contact, FileText, Globe, UserRound, type LucideIcon } from "lucide-react";
+import { Contact, Globe, type LucideIcon } from "lucide-react";
 import WebsiteLeads from "@/components/admin/WebsiteLeads";
 import WebsiteConnection from "@/components/admin/WebsiteConnection";
-import ResumeLibrary from "@/components/admin/ResumeLibrary";
-import { ApplicationManager } from "@/components/admin/ApplicationManager";
 import { resolveWebsiteWorkspaceTab, type WebsiteWorkspaceTab } from "@/lib/admin-workspace";
 
 const tabs: { id: WebsiteWorkspaceTab; label: string; icon: LucideIcon }[] = [
   { id: "leads", label: "Website Leads", icon: Contact },
-  { id: "job-applicants", label: "Job Applicants", icon: Briefcase },
-  { id: "applicants", label: "Applicants", icon: UserRound },
-  { id: "resumes", label: "Resumes", icon: FileText },
   { id: "connection", label: "Website Connection", icon: Globe },
 ];
 
@@ -37,8 +32,8 @@ export default function WebsiteWorkspace() {
       <section className="rounded-2xl border border-border/60 bg-card p-3 portal-gloss">
         <div className="flex items-center justify-between gap-3 px-2 pb-3 pt-1">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-wider text-primary">One combined workspace</p>
-            <p className="mt-1 text-sm text-muted-foreground">Leads, applicants, private resumes and connection tools—all in one place.</p>
+            <p className="text-xs font-semibold uppercase tracking-wider text-primary">Website workspace</p>
+            <p className="mt-1 text-sm text-muted-foreground">Website leads and connection tools together. Applicant management now has its own complete Job Applicants menu.</p>
           </div>
         </div>
         <div className="overflow-x-auto pb-1">
@@ -68,9 +63,6 @@ export default function WebsiteWorkspace() {
         aria-labelledby={`workspace-tab-${active.id}`}
       >
         {activeTab === "leads" && <WebsiteLeads />}
-        {activeTab === "job-applicants" && <ApplicationManager scope="job" />}
-        {activeTab === "applicants" && <ApplicationManager scope="general" />}
-        {activeTab === "resumes" && <ResumeLibrary />}
         {activeTab === "connection" && <WebsiteConnection />}
       </div>
     </div>
