@@ -136,8 +136,8 @@ export const submitJobApplication = createServerFn({ method: "POST" })
         kind: "application",
         eventId: id,
         title: `New application: ${fields.position}`,
-        body: `${fields.firstName} ${fields.lastName} applied for ${fields.position}. Their resume is ready in Admin → Careers → Applicants.`,
-        link: "/admin?section=careers",
+        body: `${fields.firstName} ${fields.lastName} applied for ${fields.position}. Their resume is ready in Admin → ${fields.careerId ? "Job Applicants" : "Applicants"}.`,
+        link: fields.careerId ? "/admin?section=job-applicants" : "/admin?section=applicants",
         email: fields.email,
         metadata: { applicationId: id },
       });
@@ -154,11 +154,17 @@ export const submitJobApplication = createServerFn({ method: "POST" })
 
 export const listJobApplications = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((data) => z.object({ status: z.enum(applicationStatuses).optional() }).parse(data || {}))
+  .inputValidator((data) => z.object({
+    status: z.enum(applicationStatuses).optional(),
+    scope: z.enum(["job", "general", "resumes"]).optional(),
+  }).parse(data || {}))
   .handler(async ({ data, context }) => {
     await assertAdmin(context);
     let query = context.supabase.from("job_applications").select("*").order("created_at", { ascending: false }).limit(300);
     if (data.status) query = query.eq("status", data.status);
+    if (data.scope === "job") query = query.not("career_id", "is", null);
+    if (data.scope === "general") query = query.is("career_id", null);
+    if (data.scope === "resumes") query = query.not("resume_path", "is", null);
     const { data: applications, error } = await query;
     if (error) throw error;
     return applications;

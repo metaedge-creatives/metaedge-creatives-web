@@ -16,7 +16,7 @@ export const submitLead = createServerFn({ method: "POST" })
     } catch (e) {
       console.error(e instanceof CrmNotConfigured ? "WEBSITE_ACCESS_KEY missing" : "CRM delivery failed", e);
     }
-    // Every submission is also kept on the website, so it shows in Admin → Submissions.
+    // Every submission is also kept on the website, so it shows in Admin → Website Leads.
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { data: submission, error } = await supabaseAdmin.from("website_submissions").insert({
       kind: data.kind, name: data.name ?? null, email: data.email ?? null, phone: data.phone ?? null,
@@ -34,7 +34,7 @@ export const submitLead = createServerFn({ method: "POST" })
           eventId: submission?.id || crypto.randomUUID(),
           title: data.kind === "newsletter" ? "New newsletter subscription" : "New website form submission",
           body: `${data.name || data.email || "A visitor"} submitted the ${data.kind} form.${data.message ? `\n\n${data.message}` : ""}`,
-          link: "/admin?section=submissions",
+          link: "/admin?section=leads",
           email: data.email || undefined,
           metadata: { submissionId: submission?.id, kind: data.kind },
         });

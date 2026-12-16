@@ -1,5 +1,16 @@
 # Website fixes and app connections
-## Current request: accounts, careers, Resend notifications and backups
+## Current request: dedicated lead, applicant, resume and connection menus
+- [x] Add separate Website Leads, Job Applicants, general Applicants, Resumes and Website Connection admin menus with direct CRM destinations.
+- [x] Add advanced lead filters, search, delivery states and CSV export.
+- [x] Split job-linked and general application workspaces while preserving status history, interviews and candidate emails.
+- [x] Add a secure searchable resume library with type filters, totals, CSV export and signed downloads.
+- [x] Add a website connection status center with CRM read-back and recent content deliveries.
+- [x] Add the real MetaEdge Creatives logo to the branded email header and verify rendered previews.
+- [x] Add focused tests, run the full suite and verify the signed-in admin flows.
+- [ ] Add the same separate sidebar entries inside the CRM itself — its navigation must be edited from the separate CRM project.
+- [ ] Restore CRM lead read-back authorization — the published CRM currently returns 401 unauthorized to the website's read request.
+
+## Accounts, careers, Resend notifications and backups
 - [x] Apply the requested admin login email, confirm the existing account and grant admin access.
 - [x] Verify the supplied admin password and signed-in portal flows.
 - [x] Match the screenshot's applicant status labels and add interview scheduling with branded candidate emails.

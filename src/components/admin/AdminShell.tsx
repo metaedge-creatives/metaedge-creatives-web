@@ -90,6 +90,11 @@ export type Section =
   | "settings"
   | "emails"
   | "submissions"
+  | "leads"
+  | "job-applicants"
+  | "applicants"
+  | "resumes"
+  | "connection"
   | "notifications"
   | "backups";
 const NAV: { section: Section; label: string; icon: LucideIcon }[] = [
@@ -99,15 +104,19 @@ const NAV: { section: Section; label: string; icon: LucideIcon }[] = [
   { section: "pages", label: "Website editor", icon: LayoutTemplate },
   { section: "blog", label: "Blog", icon: Newspaper },
   { section: "emails", label: "Email center", icon: Mail },
-  { section: "submissions", label: "Submissions", icon: Contact },
+  { section: "leads", label: "Website Leads", icon: Contact },
+  { section: "job-applicants", label: "Job Applicants", icon: Briefcase },
+  { section: "applicants", label: "Applicants", icon: UserRound },
+  { section: "resumes", label: "Resumes", icon: FileText },
+  { section: "connection", label: "Website Connection", icon: Globe },
   { section: "backups", label: "Backups", icon: DatabaseBackup },
-  { section: "careers", label: "Careers", icon: Briefcase },
+  { section: "careers", label: "Job Openings", icon: ListChecks },
   { section: "faqs", label: "FAQs", icon: HelpCircle },
   { section: "projects", label: "Portfolio", icon: FolderKanban },
   { section: "products", label: "Products", icon: ShoppingBag },
   { section: "settings", label: "Settings", icon: Settings },
 ];
-const APPS: { group: string; href: string; items: { label: string; icon: LucideIcon }[] }[] = [
+const APPS: { group: string; href: string; items: { label: string; icon: LucideIcon; href?: string }[] }[] = [
   {
     group: "Workspace Hub",
     href: WORKSPACE_HUB_URL,
@@ -130,9 +139,12 @@ const APPS: { group: string; href: string; items: { label: string; icon: LucideI
     group: "CRM",
     href: CRM_URL,
     items: [
-      { label: "Leads", icon: Contact },
-      { label: "Newsletter", icon: Newspaper },
-      { label: "Clients", icon: Users },
+      { label: "Website Leads", icon: Contact, href: `${CRM_URL}/leads` },
+      { label: "Job Applicants", icon: Briefcase, href: `${CRM_URL}/website` },
+      { label: "Applicants", icon: UserRound, href: `${CRM_URL}/website` },
+      { label: "Website Connection", icon: Globe, href: `${CRM_URL}/settings/website` },
+      { label: "Newsletter", icon: Newspaper, href: `${CRM_URL}/contacts` },
+      { label: "Clients", icon: Users, href: `${CRM_URL}/contacts` },
     ],
   },
 ];
@@ -181,12 +193,18 @@ export function AdminShell({
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, []);
+  useEffect(() => {
+    const requested = new URLSearchParams(window.location.search).get("section");
+    const normalized = requested === "submissions" ? "leads" : requested;
+    if (NAV.some((item) => item.section === normalized)) setSection(normalized as Section);
+  }, []);
   const editing = section === "pages";
   const go = (s: Section) => {
     setSection(s);
     setNavQuery("");
     setApps(false);
     setMobileNav(false);
+    window.history.replaceState(null, "", s === "overview" ? "/admin" : `/admin?section=${s}`);
     window.scrollTo({ top: 0 });
   };
   const goEditor = (s: EditorSection) => {
@@ -410,9 +428,7 @@ export function AdminShell({
                       <DropdownMenuItem key={i.label} asChild>
                         <a
                           href={
-                            g.group === "CRM"
-                              ? `${g.href}/${i.label === "Leads" ? "leads" : "contacts"}`
-                              : g.href
+                            i.href ?? (g.group === "CRM" ? `${g.href}/contacts` : g.href)
                           }
                           target="_blank"
                           rel="noreferrer"

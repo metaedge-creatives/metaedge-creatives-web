@@ -166,9 +166,11 @@ export default function AdminSettings({
       {tab === "connections" && (
         <div className="grid gap-4 sm:grid-cols-2">
           {[
-            { name: "CRM website leads", href: `${CRM_URL}/leads` },
-            { name: "Job applicants in CRM", href: `${CRM_URL}/website` },
+            { name: "Website Leads in CRM", href: `${CRM_URL}/leads` },
+            { name: "Job Applicants in CRM", href: `${CRM_URL}/website` },
+            { name: "General Applicants in CRM", href: `${CRM_URL}/website` },
             { name: "Resumes in Workspace Hub", href: WORKSPACE_HUB_URL },
+            { name: "Website Connection in CRM", href: `${CRM_URL}/settings/website` },
           ].map((v) => (
             <Button variant="outline" className="h-24 justify-between p-5" key={v.name} asChild>
               <a href={v.href} target="_blank" rel="noreferrer">

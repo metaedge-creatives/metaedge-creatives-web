@@ -3,6 +3,7 @@ import { defaultEmailDesign, emailKinds, emailNames, fillEmailText, type EmailDe
 
 const font = "'Plus Jakarta Sans', 'Poppins', Arial, sans-serif";
 const theme = { primary: "#c41e3a", dark: "#3b0a18", foreground: "#35101a", muted: "#66545b", border: "#efdce1" };
+export const EMAIL_LOGO_URL = "https://raw.githubusercontent.com/metaedge-creatives/metaedgecreatives.com/main/dist-backup/public/logo-email.png";
 
 export function BusinessEmail({ design, data = {} }: { design: EmailDesign; data?: Record<string, unknown> }) {
   return (
@@ -12,6 +13,7 @@ export function BusinessEmail({ design, data = {} }: { design: EmailDesign; data
       <Body style={{ backgroundColor: "#ffffff", fontFamily: font, color: theme.foreground, margin: 0, padding: "28px 12px" }}>
         <Container style={{ maxWidth: 640, margin: "0 auto" }}>
           <Section style={{ backgroundColor: theme.dark, backgroundImage: "linear-gradient(135deg, #3b0a18 0%, #76152c 100%)", borderRadius: "28px", padding: "34px 36px" }}>
+            <Img src={EMAIL_LOGO_URL} alt="MetaEdge Creatives" width="82" height="73" style={{ backgroundColor: "#ffffff", borderRadius: "16px", display: "block", margin: "0 0 20px", padding: "6px" }} />
             <Text style={{ color: "#ffffff", fontFamily: font, fontSize: "25px", fontWeight: 800, letterSpacing: "-0.7px", margin: 0 }}>MetaEdge <span style={{ color: "#f3b5c2" }}>Creatives</span></Text>
             <Text style={{ color: "#f3b5c2", fontSize: "10px", fontWeight: 700, letterSpacing: "2.4px", margin: "9px 0 0" }}>INNOVATE · CREATE · ELEVATE</Text>
             <Hr style={{ borderColor: "rgba(255,255,255,0.2)", margin: "24px 0 16px" }} />
