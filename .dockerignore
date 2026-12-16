@@ -1,6 +1,7 @@
 .git
 .jj
-.env
+# The tracked .env contains public browser configuration only.
+# Keep every other environment file out of the Docker build context.
 .env.*
 *.pem
 *.key

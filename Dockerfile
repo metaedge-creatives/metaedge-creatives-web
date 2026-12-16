@@ -1,16 +1,14 @@
-# Public browser configuration only; never pass private credentials as build args.
+# The tracked .env contains public browser configuration only.
+# It is used in this build stage and is never copied into the production image.
 FROM oven/bun:1 AS build
 WORKDIR /app
 COPY package.json bun.lock bunfig.toml ./
 RUN bun install --frozen-lockfile
 COPY . .
-ARG VITE_SUPABASE_URL
-ARG VITE_SUPABASE_PUBLISHABLE_KEY
-ENV VITE_SUPABASE_URL=$VITE_SUPABASE_URL \
-    VITE_SUPABASE_PUBLISHABLE_KEY=$VITE_SUPABASE_PUBLISHABLE_KEY
-RUN test -n "$VITE_SUPABASE_URL" && test -n "$VITE_SUPABASE_PUBLISHABLE_KEY" \
-    || (echo "Set both public VITE_SUPABASE_* build variables in Coolify before building." && exit 1)
-RUN bun run build:coolify
+RUN set -a && . ./.env && set +a \
+    && test -n "$VITE_SUPABASE_URL" \
+    && test -n "$VITE_SUPABASE_PUBLISHABLE_KEY" \
+    && bun run build:coolify
 
 FROM node:24-alpine AS production
 WORKDIR /app
