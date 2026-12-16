@@ -98,7 +98,7 @@ const NAV: { section: Section; label: string; icon: LucideIcon }[] = [
   { section: "notifications", label: "Notifications", icon: Bell },
   { section: "pages", label: "Website editor", icon: LayoutTemplate },
   { section: "blog", label: "Blog", icon: Newspaper },
-  { section: "emails", label: "Email studio", icon: Mail },
+  { section: "emails", label: "Email center", icon: Mail },
   { section: "submissions", label: "Submissions", icon: Contact },
   { section: "backups", label: "Backups", icon: DatabaseBackup },
   { section: "careers", label: "Careers", icon: Briefcase },

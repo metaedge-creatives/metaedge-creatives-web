@@ -15,6 +15,13 @@
       "when": 1797442640737,
       "tag": "0001_index_application_career",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797443298589,
+      "tag": "0002_add_interview_scheduling_and_email_delivery_logs",
+      "breakpoints": true
     }
   ]
 }

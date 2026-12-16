@@ -1,6 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { z } from "zod";
+import { formatInterviewSchedule } from "@/lib/interview";
 
 const applicationStatuses = ["new", "reviewing", "shortlisted", "interview", "offered", "hired", "rejected"] as const;
 const allowedResumeTypes: Record<string, string> = {
@@ -233,6 +234,78 @@ export const updateJobApplication = createServerFn({ method: "POST" })
       application_id: data.applicationId,
       status: data.status,
       message: data.message,
+      email_sent: emailSent,
+      created_by: context.userId,
+    });
+    if (historyError) throw historyError;
+    return { ok: true, emailSent };
+  });
+
+export const deleteJobApplication = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((data) => z.object({ applicationId: z.string().uuid() }).parse(data))
+  .handler(async ({ data, context }) => {
+    await assertAdmin(context);
+    const { data: application, error: readError } = await context.supabase.from("job_applications").select("resume_path").eq("id", data.applicationId).single();
+    if (readError) throw readError;
+    const { error } = await context.supabase.from("job_applications").delete().eq("id", data.applicationId);
+    if (error) throw error;
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { error: storageError } = await supabaseAdmin.storage.from("resumes").remove([application.resume_path]);
+    if (storageError) console.error("Application resume cleanup failed", storageError);
+    return { ok: true };
+  });
+
+export const scheduleInterview = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((data) => z.object({
+    applicationId: z.string().uuid(),
+    interviewAt: z.string().refine((value) => !Number.isNaN(new Date(value).getTime()), "Choose a valid interview date and time"),
+    timeZone: z.string().max(100).default("UTC"),
+    location: z.string().trim().min(2, "Add an office address or meeting link").max(1000),
+    message: z.string().trim().max(3000),
+  }).parse(data))
+  .handler(async ({ data, context }) => {
+    await assertAdmin(context);
+    const schedule = formatInterviewSchedule(data.interviewAt, data.timeZone);
+    const { data: application, error } = await context.supabase.from("job_applications").update({
+      status: "interview",
+      interview_at: new Date(data.interviewAt).toISOString(),
+      interview_location: data.location,
+      interview_message: data.message,
+      updated_at: new Date().toISOString(),
+    }).eq("id", data.applicationId).select("*").single();
+    if (error) throw error;
+
+    let emailSent = false;
+    try {
+      const { getNotificationPreferences } = await import("@/lib/notifications.server");
+      const preferences = await getNotificationPreferences();
+      if (preferences.applicant_update) {
+        const { sendTemplateEmail } = await import("@/lib/email-templates/send-email");
+        await sendTemplateEmail("interview-invitation", application.email, {
+          templateData: {
+            name: application.first_name,
+            email: application.email,
+            position: application.position,
+            interview_date: schedule.date,
+            interview_time: schedule.time,
+            interview_location: data.location,
+            interview_message: data.message || "We look forward to speaking with you.",
+          },
+          idempotencyKey: `interview-invitation-${data.applicationId}-${Date.now()}`,
+        });
+        emailSent = true;
+      }
+    } catch (error) {
+      console.error("Interview invitation email failed", error);
+    }
+
+    const historyMessage = `Interview: ${schedule.date} at ${schedule.time}\n${data.location}${data.message ? `\n\n${data.message}` : ""}`;
+    const { error: historyError } = await context.supabase.from("application_updates").insert({
+      application_id: data.applicationId,
+      status: "interview",
+      message: historyMessage,
       email_sent: emailSent,
       created_by: context.userId,
     });

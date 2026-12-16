@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { KeyRound, MailCheck, RotateCcw } from "lucide-react";
 import { requestPasswordReset, resetPasswordWithCode } from "@/lib/password-reset.functions";
@@ -14,6 +14,10 @@ export function CodeResetForm({ portal, initialEmail = "", onSuccess }: { portal
   const [error, setError] = useState("");
   const request = useServerFn(requestPasswordReset);
   const reset = useServerFn(resetPasswordWithCode);
+
+  useEffect(() => {
+    if (initialEmail) setEmail(initialEmail);
+  }, [initialEmail]);
 
   async function resend() {
     setError("");

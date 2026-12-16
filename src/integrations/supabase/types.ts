@@ -354,6 +354,40 @@ export type Database = {
         }
         Relationships: []
       }
+      email_delivery_logs: {
+        Row: {
+          created_at: string
+          error_message: string | null
+          id: string
+          provider_id: string | null
+          recipient: string
+          status: string
+          subject: string
+          template: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          error_message?: string | null
+          id?: string
+          provider_id?: string | null
+          recipient: string
+          status: string
+          subject: string
+          template: string
+        }
+        Update: {
+          created_at?: string
+          error_message?: string | null
+          id?: string
+          provider_id?: string | null
+          recipient?: string
+          status?: string
+          subject?: string
+          template?: string
+        }
+        Relationships: []
+      }
       faqs: {
         Row: {
           answer: string
@@ -391,6 +425,9 @@ export type Database = {
           email: string
           first_name: string
           id: string
+          interview_at: string | null
+          interview_location: string | null
+          interview_message: string | null
           last_name: string
           phone: string
           portfolio_url: string | null
@@ -411,6 +448,9 @@ export type Database = {
           email: string
           first_name: string
           id?: string
+          interview_at?: string | null
+          interview_location?: string | null
+          interview_message?: string | null
           last_name: string
           phone: string
           portfolio_url?: string | null
@@ -430,6 +470,9 @@ export type Database = {
           email?: string
           first_name?: string
           id?: string
+          interview_at?: string | null
+          interview_location?: string | null
+          interview_message?: string | null
           last_name?: string
           phone?: string
           portfolio_url?: string | null

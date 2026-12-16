@@ -20,6 +20,7 @@ export const backupTables = [
   "user_roles",
   "website_submissions",
   "admin_notifications",
+  "email_delivery_logs",
 ] as const;
 
 type BackupTable = typeof backupTables[number];

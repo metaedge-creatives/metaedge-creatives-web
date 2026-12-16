@@ -77,6 +77,10 @@ export default function EmailStudio() {
     code: "123456",
     status: "shortlisted",
     update: "We would like to invite you to an interview.",
+    interview_date: "Sunday, December 20, 2026",
+    interview_time: "02:00 PM PKT",
+    interview_location: "https://meet.google.com/example",
+    interview_message: "Please bring a copy of your resume.",
   };
   if (designs.isLoading)
     return <p className="py-12 text-muted-foreground">Loading email templates…</p>;
@@ -88,7 +92,8 @@ export default function EmailStudio() {
             <Mail className="h-4 w-4" />
             Transactional emails
           </p>
-          <h1 className="text-3xl font-bold">Email studio</h1>
+          <h2 className="text-2xl font-bold">Email templates</h2>
+          <p className="mt-1 text-sm text-muted-foreground">Choose a template, edit its content and preview the exact email.</p>
         </div>
         <Button
           disabled={busy || designs.isLoading}

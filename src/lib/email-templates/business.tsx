@@ -48,5 +48,5 @@ export const businessTemplates = Object.fromEntries(emailKinds.map((kind) => [ki
   displayName: emailNames[kind],
   subject: (data: Record<string, unknown>) => fillEmailText((data["design"] as EmailDesign | undefined)?.subject ?? defaultEmailDesign(kind).subject, data),
   component: (data: Record<string, unknown>) => <BusinessEmail design={(data["design"] as EmailDesign | undefined) ?? defaultEmailDesign(kind as EmailKind)} data={data} />,
-  previewData: { name: "Jordan", email: "jordan@example.com", position: "Designer", message: "I would like to discuss a new project.", code: "123456", status: "shortlisted", update: "We would like to invite you to an interview." },
+  previewData: { name: "Jordan", email: "jordan@example.com", position: "Designer", message: "I would like to discuss a new project.", code: "123456", status: "shortlisted", update: "We would like to invite you to an interview.", interview_date: "Sunday, December 20, 2026", interview_time: "02:00 PM PKT", interview_location: "https://meet.google.com/example", interview_message: "Please bring a copy of your resume." },
 }]));

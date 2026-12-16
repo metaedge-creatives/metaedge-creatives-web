@@ -40,19 +40,56 @@ async function loadEmailDesign(kind: EmailKind): Promise<EmailDesign> {
   }
 }
 
+async function recordDelivery(input: {
+  kind: EmailKind;
+  recipient: string;
+  subject: string;
+  status: "sent" | "failed";
+  providerId?: string;
+  errorMessage?: string;
+}) {
+  try {
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { error } = await supabaseAdmin.from("email_delivery_logs").insert({
+      template: input.kind,
+      recipient: input.recipient,
+      subject: input.subject,
+      status: input.status,
+      provider_id: input.providerId || null,
+      error_message: input.errorMessage || null,
+    });
+    if (error) console.error("Could not record email delivery", error);
+  } catch (error) {
+    console.error("Could not record email delivery", error);
+  }
+}
+
 export async function sendTemplateEmail(kind: EmailKind, to: string, options: SendTemplateEmailOptions = {}): Promise<SendTemplateEmailResult> {
   if (!emailKinds.includes(kind)) throw new Error(`Unknown email template: ${kind}`);
   const design = await loadEmailDesign(kind);
   const values = { ...options.templateData } as EmailDesignData;
   const element = React.createElement(BusinessEmail, { design, data: values });
   const [html, text] = await Promise.all([render(element), render(element, { plainText: true })]);
-  const result = await sendResendEmail({
-    to,
-    subject: fillEmailText(design.subject, values),
-    html,
-    text,
-    ...(options.replyTo ? { replyTo: options.replyTo } : {}),
-    ...(options.idempotencyKey ? { idempotencyKey: options.idempotencyKey } : {}),
-  });
-  return { sent: true, id: result.id };
+  const subject = fillEmailText(design.subject, values);
+  try {
+    const result = await sendResendEmail({
+      to,
+      subject,
+      html,
+      text,
+      ...(options.replyTo ? { replyTo: options.replyTo } : {}),
+      ...(options.idempotencyKey ? { idempotencyKey: options.idempotencyKey } : {}),
+    });
+    await recordDelivery({ kind, recipient: to, subject, status: "sent", providerId: result.id });
+    return { sent: true, id: result.id };
+  } catch (error) {
+    await recordDelivery({
+      kind,
+      recipient: to,
+      subject,
+      status: "failed",
+      errorMessage: error instanceof Error ? error.message.slice(0, 500) : "Email send failed",
+    });
+    throw error;
+  }
 }

@@ -15,7 +15,7 @@ export const emailDesignSchema = z.object({
 export type EmailDesign = z.infer<typeof emailDesignSchema>;
 export type EmailBlock = z.infer<typeof emailBlockSchema>;
 export type EmailDesignData = Record<string, unknown>;
-export const emailKinds = ["contact-received", "application-received", "application-update", "password-reset", "team-notification", "chat-started"] as const;
+export const emailKinds = ["contact-received", "application-received", "application-update", "interview-invitation", "password-reset", "team-notification", "chat-started"] as const;
 export type EmailKind = (typeof emailKinds)[number];
 const defaults: Record<EmailKind, { name: string; subject: string; heading: string; text: string }> = {
   "contact-received": {
@@ -35,6 +35,12 @@ const defaults: Record<EmailKind, { name: string; subject: string; heading: stri
     subject: "Application update: {{position}} | MetaEdge Creatives",
     heading: "A new update on your application, {{name}}.",
     text: "Here is the latest update for {{position}}.\n\nStatus: {{status}}\n\n{{update}}\n\nIf you have any questions, simply reply to this email.",
+  },
+  "interview-invitation": {
+    name: "Interview invitation",
+    subject: "Interview invitation: {{position}} | MetaEdge Creatives",
+    heading: "You're invited to an interview, {{name}}.",
+    text: "We were impressed by your application for {{position}} and would like to meet you.\n\nDate: {{interview_date}}\nTime: {{interview_time}}\nLocation / meeting link: {{interview_location}}\n\n{{interview_message}}\n\nIf the time does not work for you, reply to this email and we will arrange an alternative.",
   },
   "password-reset": {
     name: "Six-digit password reset",
@@ -71,7 +77,7 @@ export function defaultEmailDesign(kind: EmailKind): EmailDesign {
   };
 }
 export function fillEmailText(text: string, data: Record<string, unknown>): string {
-  return text.replace(/\{\{(name|email|message|position|code|status|update)\}\}/g, (match, key: string) => typeof data[key] === "string" ? String(data[key]) : match);
+  return text.replace(/\{\{(name|email|message|position|code|status|update|interview_date|interview_time|interview_location|interview_message)\}\}/g, (match, key: string) => typeof data[key] === "string" ? String(data[key]) : match);
 }
 export function readEmailDesigns(value: unknown): Partial<Record<EmailKind, EmailDesign>> {
   if (!value || typeof value !== "object") return {};

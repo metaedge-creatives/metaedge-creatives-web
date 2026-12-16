@@ -5,7 +5,7 @@ describe("portable website backups", () => {
   it("includes content, submissions, chats, applications, settings and notification history", () => {
     expect(backupTables).toEqual(expect.arrayContaining([
       "blog_posts", "builder_pages", "careers", "chat_conversations", "chat_messages",
-      "job_applications", "application_updates", "website_submissions", "site_settings", "admin_notifications",
+      "job_applications", "application_updates", "website_submissions", "site_settings", "admin_notifications", "email_delivery_logs",
     ]));
   });
 

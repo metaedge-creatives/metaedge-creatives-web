@@ -1,4 +1,4 @@
-import EmailStudio from "@/components/admin/EmailStudio";
+import EmailCenter from "@/components/admin/EmailCenter";
 import Submissions from "@/components/admin/Submissions";
 import AdminSettings from "@/components/admin/AdminSettings";
 import ImagePicker from "@/components/editor/ImagePicker";
@@ -69,7 +69,7 @@ export default function Admin() {
           projects: <Projects />,
           products: <Products />,
           pages: <WebsiteEditor section={editor} go={goEditor} />,
-          emails: <EmailStudio />,
+          emails: <EmailCenter />,
           submissions: <Submissions />,
           notifications: <NotificationCenter openEmailStudio={() => go("emails")} />,
           backups: <BackupManager />,

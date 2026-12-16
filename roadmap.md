@@ -1,6 +1,9 @@
 # Website fixes and app connections
 ## Current request: accounts, careers, Resend notifications and backups
-- [ ] Apply the requested admin login details — waiting for the login screenshot to be resent; no admin account exists for the owner email in this copy.
+- [x] Apply the requested admin login email, confirm the existing account and grant admin access.
+- [x] Verify the supplied admin password and signed-in portal flows.
+- [x] Match the screenshot's applicant status labels and add interview scheduling with branded candidate emails.
+- [x] Add the Email center's sent-email history, delivery totals, notification and template tabs.
 - [x] Add six-digit email password resets for admin and client accounts.
 - [x] Store applications and private resumes on this website while preserving CRM/Workspace Hub delivery.
 - [x] Add an applicant manager with resume viewing, status history and candidate email updates.
@@ -8,7 +11,7 @@
 - [x] Refresh the email designs with the MetaEdge color scheme and Plus Jakarta Sans.
 - [x] Add admin export/restore for website records and resume files.
 - [x] Verify public resume submission and cleanup, recovery screens, notification records, Resend acceptance, tests and preview build.
-- [ ] Verify a full password change and signed-in applicant/backup export-import — test-account approval is unavailable and the owner has no account in this copy.
+- [x] Verify a full six-digit password change, supplied-password sign-in, applicant interview email and signed-in backup export-import; disposable local records were removed.
 
 ## Earlier request: Mobile error, prominent admin logo and CRM control
 - [x] Recheck mobile hook: explicit React imports already present, regression passed and preview build OK; reported error did not reproduce.
