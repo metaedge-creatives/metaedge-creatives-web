@@ -12,10 +12,14 @@ RUN set -a && . ./.env && set +a \
 
 FROM node:24-alpine AS production
 WORKDIR /app
-ENV NODE_ENV=production HOST=0.0.0.0 PORT=3000 NITRO_HOST=0.0.0.0 NITRO_PORT=3000
+# curl lets Coolify's own health check run; the launcher listens on IPv4 and IPv6
+# so "localhost" works whichever address it resolves to.
+RUN apk add --no-cache curl
+ENV NODE_ENV=production PORT=3000 NITRO_PORT=3000
 COPY --from=build --chown=node:node /app/.output ./.output
+COPY --from=build --chown=node:node /app/scripts/coolify-start.mjs ./scripts/coolify-start.mjs
 USER node
 EXPOSE 3000
 HEALTHCHECK --interval=30s --timeout=5s --start-period=60s --retries=3 \
-  CMD node -e "fetch('http://127.0.0.1:3000/healthz').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"
-CMD ["node", ".output/server/index.mjs"]
+  CMD node -e "fetch('http://localhost:3000/healthz').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"
+CMD ["node", "scripts/coolify-start.mjs"]

@@ -7,6 +7,8 @@
 - [x] Use the tracked public backend configuration automatically in Docker; clean production build passed, health/home/admin returned 200, and no environment file was copied into production output.
 - [ ] Verify the Docker image and live Coolify deployment — requires the owner's Coolify deployment/logs; Docker is unavailable here.
 - [ ] Verify all features on an independent backend — requires migrating managed auth/data/files to an owner-controlled backend; the current privileged key cannot be exported.
+- [x] Health check fix: container listens on IPv4 and IPv6 so Coolify's localhost check connects.
+- [ ] Confirm a healthy Coolify redeploy — waits on the owner redeploying.
 
 ## Current request: one complete Job Applicants menu
 - [x] Make Job Applicants a separate admin menu and remove the Applicants and Resumes menus.

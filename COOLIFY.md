@@ -41,7 +41,7 @@ Leave Coolify's build-time entries for these two names empty. The Dockerfile val
 | `RESEND_FROM_EMAIL` | Optional; defaults to the existing MetaEdge Creatives sender; the sender must be verified in Resend |
 | `WEBSITE_ACCESS_KEY` | Existing CRM/Workspace integration credential |
 
-The container sets `HOST`, `NITRO_HOST` to `0.0.0.0` and `PORT`, `NITRO_PORT` to `3000`. Do not override only one of these with a conflicting value. Do not add Lovable sandbox variables or `LOVABLE_NITRO_PRESET` to Coolify.
+The container starts through `scripts/coolify-start.mjs`, which listens on both IPv4 and IPv6 (falling back to IPv4 only) so Coolify's `localhost` health check connects whichever address it resolves to; any `HOST`/`NITRO_HOST` value is replaced by the launcher. `PORT`, `NITRO_PORT` default to `3000`. Do not add Lovable sandbox variables or `LOVABLE_NITRO_PRESET` to Coolify.
 
 Resend remains the email provider. This deployment change does not change the sender, templates or email domain.
 
@@ -72,7 +72,7 @@ If Dockerfile deployment is unavailable, use Nixpacks with Node 24 and Bun insta
 - Build: `bun run build:coolify`
 - Start: `bun run start`
 - Exposed port: `3000`
-- Runtime: `HOST=0.0.0.0`, `NITRO_HOST=0.0.0.0`, `PORT=3000`, `NITRO_PORT=3000`
+- Runtime: `PORT=3000`, `NITRO_PORT=3000`
 
 Use the same backend prerequisites and build/runtime variables above. The Dockerfile path is preferable because it pins the production runtime and excludes secrets from the image.
 

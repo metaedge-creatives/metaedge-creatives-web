@@ -7,7 +7,7 @@
     "dev": "vite dev",
     "build": "vite build",
     "build:coolify": "NITRO_PRESET=node-server vite build",
-    "start": "node .output/server/index.mjs",
+    "start": "node scripts/coolify-start.mjs",
     "build:dev": "vite build --mode development",
     "preview": "vite preview",
     "lint": "eslint .",
