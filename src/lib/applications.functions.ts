@@ -136,8 +136,8 @@ export const submitJobApplication = createServerFn({ method: "POST" })
         kind: "application",
         eventId: id,
         title: `New application: ${fields.position}`,
-        body: `${fields.firstName} ${fields.lastName} applied for ${fields.position}. Their resume is ready in Admin → ${fields.careerId ? "Job Applicants" : "Applicants"}.`,
-        link: fields.careerId ? "/admin?section=job-applicants" : "/admin?section=applicants",
+        body: `${fields.firstName} ${fields.lastName} applied for ${fields.position}. Their resume is ready in Admin → Website Workspace.`,
+        link: fields.careerId ? "/admin?section=workspace&tab=job-applicants" : "/admin?section=workspace&tab=applicants",
         email: fields.email,
         metadata: { applicationId: id },
       });

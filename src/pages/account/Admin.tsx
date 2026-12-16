@@ -1,7 +1,5 @@
 import EmailCenter from "@/components/admin/EmailCenter";
-import WebsiteLeads from "@/components/admin/WebsiteLeads";
-import WebsiteConnection from "@/components/admin/WebsiteConnection";
-import ResumeLibrary from "@/components/admin/ResumeLibrary";
+import WebsiteWorkspace from "@/components/admin/WebsiteWorkspace";
 import AdminSettings from "@/components/admin/AdminSettings";
 import ImagePicker from "@/components/editor/ImagePicker";
 import { Button } from "@/components/ui/button";
@@ -22,7 +20,7 @@ import AdminLogin, { AdminScreen } from "./AdminLogin";
 import { AdminShell, Overview } from "@/components/admin/AdminShell";
 import WebsiteEditor from "@/components/builder/WebsiteEditor";
 import { BlogManager, FaqManager } from "@/components/admin/ContentManagers";
-import { ApplicationManager, CareerWorkspace } from "@/components/admin/ApplicationManager";
+import { CareerWorkspace } from "@/components/admin/ApplicationManager";
 import { BackupManager } from "@/components/admin/BackupManager";
 import { NotificationCenter } from "@/components/admin/NotificationCenter";
 
@@ -72,12 +70,7 @@ export default function Admin() {
           products: <Products />,
           pages: <WebsiteEditor section={editor} go={goEditor} />,
           emails: <EmailCenter />,
-          submissions: <WebsiteLeads />,
-          leads: <WebsiteLeads />,
-          "job-applicants": <ApplicationManager scope="job" />,
-          applicants: <ApplicationManager scope="general" />,
-          resumes: <ResumeLibrary />,
-          connection: <WebsiteConnection />,
+          workspace: <WebsiteWorkspace />,
           notifications: <NotificationCenter openEmailStudio={() => go("emails")} />,
           backups: <BackupManager />,
           blog: <BlogManager />,

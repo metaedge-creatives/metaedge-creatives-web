@@ -74,6 +74,7 @@ import { useClientAuth } from "@/hooks/use-client-auth";
 import { WORKSPACE_HUB_URL, CRM_URL } from "@/lib/integrations";
 import { projects as staticProjects } from "@/data/portfolio";
 import { dailySeries, trend } from "@/lib/dashboard-stats";
+import { isWebsiteWorkspaceSection } from "@/lib/admin-workspace";
 import logo from "@/assets/logo-metaedge.webp";
 import { Button } from "@/components/ui/button";
 import type { EditorSection } from "@/components/builder/WebsiteEditor";
@@ -89,12 +90,7 @@ export type Section =
   | "products"
   | "settings"
   | "emails"
-  | "submissions"
-  | "leads"
-  | "job-applicants"
-  | "applicants"
-  | "resumes"
-  | "connection"
+  | "workspace"
   | "notifications"
   | "backups";
 const NAV: { section: Section; label: string; icon: LucideIcon }[] = [
@@ -104,11 +100,7 @@ const NAV: { section: Section; label: string; icon: LucideIcon }[] = [
   { section: "pages", label: "Website editor", icon: LayoutTemplate },
   { section: "blog", label: "Blog", icon: Newspaper },
   { section: "emails", label: "Email center", icon: Mail },
-  { section: "leads", label: "Website Leads", icon: Contact },
-  { section: "job-applicants", label: "Job Applicants", icon: Briefcase },
-  { section: "applicants", label: "Applicants", icon: UserRound },
-  { section: "resumes", label: "Resumes", icon: FileText },
-  { section: "connection", label: "Website Connection", icon: Globe },
+  { section: "workspace", label: "Website Workspace", icon: Contact },
   { section: "backups", label: "Backups", icon: DatabaseBackup },
   { section: "careers", label: "Job Openings", icon: ListChecks },
   { section: "faqs", label: "FAQs", icon: HelpCircle },
@@ -139,10 +131,7 @@ const APPS: { group: string; href: string; items: { label: string; icon: LucideI
     group: "CRM",
     href: CRM_URL,
     items: [
-      { label: "Website Leads", icon: Contact, href: `${CRM_URL}/leads` },
-      { label: "Job Applicants", icon: Briefcase, href: `${CRM_URL}/website` },
-      { label: "Applicants", icon: UserRound, href: `${CRM_URL}/website` },
-      { label: "Website Connection", icon: Globe, href: `${CRM_URL}/settings/website` },
+      { label: "Website Workspace", icon: Contact, href: `${CRM_URL}/website` },
       { label: "Newsletter", icon: Newspaper, href: `${CRM_URL}/contacts` },
       { label: "Clients", icon: Users, href: `${CRM_URL}/contacts` },
     ],
@@ -195,8 +184,11 @@ export function AdminShell({
   }, []);
   useEffect(() => {
     const requested = new URLSearchParams(window.location.search).get("section");
-    const normalized = requested === "submissions" ? "leads" : requested;
-    if (NAV.some((item) => item.section === normalized)) setSection(normalized as Section);
+    if (isWebsiteWorkspaceSection(requested)) {
+      setSection("workspace");
+    } else if (NAV.some((item) => item.section === requested)) {
+      setSection(requested as Section);
+    }
   }, []);
   const editing = section === "pages";
   const go = (s: Section) => {

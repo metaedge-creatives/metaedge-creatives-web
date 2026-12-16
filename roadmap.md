@@ -1,5 +1,11 @@
 # Website fixes and app connections
-## Current request: dedicated lead, applicant, resume and connection menus
+## Current request: one combined website workspace
+- [x] Replace the five separate sidebar entries with one Website Workspace menu.
+- [x] Combine leads, job applicants, general applicants, resumes and connection status in one tabbed workspace.
+- [x] Preserve existing deep links, filters, exports, interviews, secure resume downloads and CRM destinations.
+- [x] Run focused and full tests and verify the signed-in combined workspace.
+
+## Previous request: dedicated lead, applicant, resume and connection menus
 - [x] Add separate Website Leads, Job Applicants, general Applicants, Resumes and Website Connection admin menus with direct CRM destinations.
 - [x] Add advanced lead filters, search, delivery states and CSV export.
 - [x] Split job-linked and general application workspaces while preserving status history, interviews and candidate emails.
@@ -7,7 +13,6 @@
 - [x] Add a website connection status center with CRM read-back and recent content deliveries.
 - [x] Add the real MetaEdge Creatives logo to the branded email header and verify rendered previews.
 - [x] Add focused tests, run the full suite and verify the signed-in admin flows.
-- [ ] Add the same separate sidebar entries inside the CRM itself — its navigation must be edited from the separate CRM project.
 - [ ] Restore CRM lead read-back authorization — the published CRM currently returns 401 unauthorized to the website's read request.
 
 ## Accounts, careers, Resend notifications and backups

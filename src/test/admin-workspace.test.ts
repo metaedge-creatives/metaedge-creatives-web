@@ -1,5 +1,18 @@
 import { describe, expect, it } from "vitest";
-import { applicationInScope, filterWebsiteLeads, toCsv } from "@/lib/admin-workspace";
+import { applicationInScope, filterWebsiteLeads, isWebsiteWorkspaceSection, resolveWebsiteWorkspaceTab, toCsv } from "@/lib/admin-workspace";
+
+describe("combined website workspace", () => {
+  it("opens every former menu as a tab in the single workspace", () => {
+    expect(isWebsiteWorkspaceSection("workspace")).toBe(true);
+    expect(resolveWebsiteWorkspaceTab("submissions", null)).toBe("leads");
+    expect(resolveWebsiteWorkspaceTab("job-applicants", null)).toBe("job-applicants");
+    expect(resolveWebsiteWorkspaceTab("applicants", null)).toBe("applicants");
+    expect(resolveWebsiteWorkspaceTab("resumes", null)).toBe("resumes");
+    expect(resolveWebsiteWorkspaceTab("connection", null)).toBe("connection");
+    expect(resolveWebsiteWorkspaceTab("workspace", "resumes")).toBe("resumes");
+    expect(resolveWebsiteWorkspaceTab("workspace", "unknown")).toBe("leads");
+  });
+});
 
 describe("dedicated applicant workspaces", () => {
   it("separates job-linked and general applications without duplicating resume records", () => {

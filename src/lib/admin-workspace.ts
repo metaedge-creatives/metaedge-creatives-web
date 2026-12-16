@@ -1,3 +1,20 @@
+export const websiteWorkspaceTabs = ["leads", "job-applicants", "applicants", "resumes", "connection"] as const;
+export type WebsiteWorkspaceTab = typeof websiteWorkspaceTabs[number];
+
+export function isWebsiteWorkspaceTab(value: string | null): value is WebsiteWorkspaceTab {
+  return websiteWorkspaceTabs.includes(value as WebsiteWorkspaceTab);
+}
+
+export function isWebsiteWorkspaceSection(section: string | null): boolean {
+  return section === "workspace" || section === "submissions" || isWebsiteWorkspaceTab(section);
+}
+
+export function resolveWebsiteWorkspaceTab(section: string | null, tab: string | null): WebsiteWorkspaceTab {
+  if (isWebsiteWorkspaceTab(tab)) return tab;
+  if (section === "submissions") return "leads";
+  return isWebsiteWorkspaceTab(section) ? section : "leads";
+}
+
 export type ApplicationScope = "job" | "general" | "resumes";
 
 export function applicationInScope(
